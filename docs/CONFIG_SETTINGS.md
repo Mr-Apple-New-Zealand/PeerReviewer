@@ -25,9 +25,11 @@ is what you actually pull and run.
 | `kimi-k3`          | n/a - hosted API                              | `kimi-k3`                              | n/a     | n/a           | yes          |
 | `glm-5.2`          | n/a - hosted API                              | `glm-5.2`                              | n/a     | n/a           | yes          |
 | `glm-5.3`          | n/a - hosted API                              | `glm-5.3:cloud`                        | n/a     | n/a           | yes          |
+| `glm-5.4`          | n/a - hosted API                              | `glm-5.4:cloud`                        | n/a     | n/a           | yes          |
 | `Qwen3.5-122B`     | Qwen3.5-122B-A10B-f16-imatrix:Q4_K_S.gguf     | `Qwen3.5-122B-imatrix:Q4_K_S`          | 69.7 GB | 76.1 GB       | no           |
 | `Qwen3.6-27B`      | Qwen3.6-27B-f16:Q4_K_S.gguf                   | `Qwen3.6-27B:Q4_K_S`                   | 15.8 GB | 33.3 GB       | no           |
 | `Muse-Glimmer-30B` | Muse-Glimmer-30B-imatrix:Q4_K_S               | `Muse-Glimmer-30B-imatrix:Q4_K_S`      | 16.1 GB | **19.6 GB**   | no           |
+| `Muse-Glimmer-1.5-30B` | Muse-Glimmer-1.5-30B-f16-imatrix:Q4_K_S.gguf | `Muse-Glimmer-1.5-30B-imatrix:Q4_K_S` | not measured | not measured | no |
 | `Qwen3.8-27B`      | Qwen3.8-27B-f16-imatrix:Q4_K_S.gguf           | `Qwen3.8-27B-imatrix:Q4_K_S`           | 15.8 GB | 33.3 GB       | no           |
 | `gpt-oss-120B`     | gpt-oss-120B-f16.gguf                         | `gpt-oss:120b`                         | 65.4 GB | 70.2 GB       | no           |
 | `Qwen3-Coder-Next` | Qwen3-Coder-Next-f16-imatrix:Q5_K_S.gguf      | `Qwen3-Coder-Next-imatrix:Q5_K_S`      | 55.0 GB | 61.4 GB       | no           |
@@ -98,6 +100,7 @@ Codestral-22B-imatrix:Q4_K_S         | 65536   | 40000       | blank  | 0
 Devstral-2-123B-Instruct-2512:Q4_K_M | 65536   | 40000       | blank  | 0          
 Gemma-4-31B-it-imatrix:Q4_K_M        | 65536   | 40000       | blank  | 0          
 glm-5.2                              | 65536   | 40000       | blank  | 0        
+glm-5.4:cloud                        | 65536   | 100000 §    | blank  | 0          
 gpt-oss:120B                         | 65536   | 40000       | blank  | 0          
 hy4:cloud                            | 65536   | 100000 †    | false  | 0          
 inkling-2-small:cloud                | 65536   | 40000 ‡     | blank  | 0          
@@ -106,6 +109,7 @@ kimi-k3.1-pro:cloud                  | 65536   | 100000 *    | blank  | 0
 MiniMax-M2.7:Q3_K_S                  | 65536   | 40000       | blank  | 0          
 minimax-m3:cloud                     | 65536   | 40000       | blank  | 0          
 Muse-Glimmer-30B-imatrix:Q4_K_S      | 65536   | 40000       | blank  | 0          
+Muse-Glimmer-1.5-30B-imatrix:Q4_K_S  | 65536 ♦ | 40000 ♦     | blank ♦| 0          
 Qwen3-32B-imatrix:Q4_K_M             | 65536   | 40000       | blank  | 0          
 Qwen3-Coder-30B-imatrix:Q3_K_M       | 65536   | 40000       | blank  | 0          
 Qwen3-Coder-Next-imatrix:Q5_K_S      | 65536   | 40000       | blank  | 0          
@@ -165,6 +169,56 @@ back in the separate reasoning field, not in the answer:
 Every role fitted under 40,000, but the reviewer and patcher only just: both
 used 92% of it. Raise `num_predict` to 64000 for those two roles on a repeat run,
 because a response cut off at the cap is still scored as though it had finished.
+
+**§ `glm-5.4` runs with `think` blank, but needs a raised output cap.** Its
+reasoning comes back in the separate reasoning field, so it needs none of the
+`think: false` that `glm-5.3` does:
+
+| Role     | think | num_predict | temperature | Tokens used               |
+| -------- | ----- | ----------- | ----------- | ------------------------- |
+| Reviewer | blank | 100000      | 0           | 21,718                    |
+| Patcher  | blank | 128000      | 0           | 46,436                    |
+| Scorer   | blank | 40000       | 0           | 21,179 (largest of three) |
+
+The patch would not have fitted the default 40,000, so raise `patch_num_predict`;
+64000 would have been enough on this run and 128000 is what was used. The
+scorer's largest response fits 40,000 but is 88% of the scorer workflow's own
+default of 24,000, so keep `num_predict` at 40000 or above there too. The
+review fitted the default 40,000; its raised cap was a precaution.
+
+**♦ `Muse-Glimmer-1.5-30B`'s result depends on its `think` level, and blank is not
+off.** Ollama's `glimmer-1.5` renderer turns `think` into the number the model
+was trained on: `low` = 8, `medium` = 32, `high` = 256, and **blank = 512, the
+maximum**. That mapping is from Ollama's source. The row above is the review
+run; the patcher and scorer were run differently:
+
+| Role     | think | num_ctx | num_predict | Tokens used | Result                              |
+| -------- | ----- | ------- | ----------- | ----------- | ----------------------------------- |
+| Reviewer | blank | 65536   | 40000       | 29,840      | 69 adjusted, 12m 28s (recorded)     |
+| Patcher  | low   | 65536   | 40000       | 7,400       | 40/41, does not compile             |
+| Patcher  | high  | 131072  | 100000      | 14,707      | 40/41, compiles (recorded)          |
+| Scorer   | blank | 131072  | 100000      | 12,705 (largest of three) | 100.0%, 0 ungrounded (recorded) |
+
+The blank review run finished naturally with 79,697 characters of reasoning
+returned in the separate reasoning field, and used 75% of the default cap, so
+raise `num_predict` for anything larger than the benchmark codebase. A lower
+`think` level was not tried for review or scoring.
+
+The scorer's raised cap and context were a precaution and were not needed: its
+largest response fitted the scorer's default 24,000. In the scorer workflow,
+write the model as `Muse-Glimmer-1.5-30B-imatrix:Q4_K_S=none` to be sure no
+`think` field is sent.
+
+The patcher's `high` run fitted the default 40,000 cap with room to spare, so
+the raised cap and context were a precaution; the two were raised together
+because a larger `num_predict` alone shrinks the harness's input budget at
+65536. Set the level with the workflow's `patch_think`. `patch_reasoning`
+writes the word into the system prompt instead, which suppresses the
+renderer's number.
+
+It needs Ollama v0.40.25-rc0 or later and `RENDERER glimmer-1.5` /
+`PARSER glimmer` in the Modelfile. The GGUF's file name must not contain a
+colon on that Ollama version - see `modelfiles/Modelfile.Muse-Glimmer-1.5-30B`.
 
 
 

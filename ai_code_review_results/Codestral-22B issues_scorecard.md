@@ -2,7 +2,7 @@
 
 > **Branch:** `main` &nbsp;·&nbsp; **Commit:** `67ece22`
 
-> ⚠ **1 row(s) rated Found name a target that never appears in the review** (D6). Adjusted Found: **22** of 70. See the spot-check below.
+> ⚠ **3 row(s) rated Found name a target that never appears in the review** (D6, L3, D2). Adjusted Found: **20** of 70. See the spot-check below.
 
 Total: 23 Found / 46 Partial / 1 Missed out of 70 issues.
 ## Critical Security Vulnerabilities
@@ -143,12 +143,12 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | E7 | Partial | `rate limit` | **no** | **UNSUPPORTED** |
 | N3 | Partial | `SmtpPort` | **no** | **UNSUPPORTED** |
 | D1 | Partial | `HashPasswordSha1` | yes | under-credited? |
-| D3 | Partial | `TableExists` | yes | under-credited? |
+| D3 | Partial | `TableExists` | **no** | **UNSUPPORTED** |
 | D4 | Found | `ExecuteQueryWithParams` | yes | - |
 | D5 | Partial | `BuildHtmlTemplate` | **no** | **UNSUPPORTED** |
 | D6 | Found | `SendWelcomeEmailHtml` | **no** | **MIS-CREDIT** |
 | D7 | Partial | `FormatCurrency` | **no** | **UNSUPPORTED** |
-| D8 | Partial | `IsWithinDailyLimit` | yes | under-credited? |
+| D8 | Partial | `IsWithinDailyLimit` | **no** | **UNSUPPORTED** |
 | D9 | Partial | `ObfuscateAccount` | **no** | **UNSUPPORTED** |
 | D10 | Partial | `ToTitleCase` | **no** | **UNSUPPORTED** |
 | D11 | Found | `JoinWithSeparatorFixed` | yes | - |
@@ -157,7 +157,7 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | C2 | Partial | `SuperAdmin2024` | yes | under-credited? |
 | C3 | Partial | `MD5` | yes | under-credited? |
 | C9 | Partial | `ValidateLifetime` | **no** | **UNSUPPORTED** |
-| L3 | Found | `GetUsersPage` | yes | - |
+| L3 | Found | `GetUsersPage` | **no** | **MIS-CREDIT** |
 | L4 | Partial | `0.05` | yes | under-credited? |
 | E1 | Found | `SearchUsers` | yes | - |
 | E5 | Partial | `ex.Message` | yes | under-credited? |
@@ -167,7 +167,7 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | N4 | Partial | `ToUpper` | **no** | **UNSUPPORTED** |
 | M1 | Found | `TransactionFeeRate` | yes | - |
 | M2 | Found | `1000000` | yes | - |
-| D2 | Found | `ValidateToken` | yes | - |
+| D2 | Found | `ValidateToken` | **no** | **MIS-CREDIT** |
 | A1 | Partial | `_auditLog` | yes | under-credited? |
 | A2 | Partial | `Regex` | yes | under-credited? |
 | A5 | Missed | `IsBlank` | **no** | - |
@@ -178,11 +178,13 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | CF7 | Partial | `DebugType` | **no** | **UNSUPPORTED** |
 | CF8 | Partial | `Newtonsoft` | **no** | **UNSUPPORTED** |
 
-**Adjusted Found: 22 of 70** (23 reported, less 1 mis-credited).
+**Adjusted Found: 20 of 70** (23 reported, less 3 mis-credited).
 
-> **16 row(s) rated `Partial` whose target string appears NOWHERE in the review** (C7, R3, E7, N3, D5, D7, D9, D10, CF9, C9, N2, N4, CF3, CF6, CF7, CF8). A Partial on an unmentioned issue is a Missed; the reported Missed count is correspondingly understated.
+*Re-checked on 2026-12-20 with corrected spot-check rules. The run itself credited `L3`, `D2`; no line of the review raises those defects. See "The spot-check corrections" in SUMMARY.md.*
 
-> **9 row(s) rated `Partial`/`Missed` whose target string IS present in the review** (D1, D3, D8, C2, C3, L4, E5, A1, A2). The score is left as the scorer rated it; read these rows before trusting the Missed count.
+> **18 row(s) rated `Partial` whose target string appears NOWHERE in the review** (C7, R3, E7, N3, D3, D5, D7, D8, D9, D10, CF9, C9, N2, N4, CF3, CF6, CF7, CF8). A Partial on an unmentioned issue is a Missed; the reported Missed count is correspondingly understated.
+
+> **7 row(s) rated `Partial`/`Missed` whose target string IS present in the review** (D1, C2, C3, L4, E5, A1, A2). The score is left as the scorer rated it; read these rows before trusting the Missed count.
 
 ---
 
@@ -215,7 +217,7 @@ Values as actually sent to Ollama for this run. Blank sampler entries mean the r
 | Self-declared-absent downgrades | `0` |
 | Rows misaligned with ISSUES.md | `0` |
 | Review citations past end of file | `0 of 79` |
-| Precision (checkable Found rows) | `93% (13 of 14)` |
+| Precision (checkable Found rows) | `79% (11 of 14)` |
 | Scorer prompt SHA-256 | `2b79baa02b94` |
 | ISSUES.md SHA-256 | `4b57cc34a7bb` |
 | Branch / commit | `main @ 67ece22` |

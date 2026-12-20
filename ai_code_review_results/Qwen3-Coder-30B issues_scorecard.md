@@ -2,7 +2,7 @@
 
 > **Branch:** `main` &nbsp;·&nbsp; **Commit:** `67ece22`
 
-> ⚠ **2 row(s) rated Found name a target that never appears in the review** (D11, N4). Adjusted Found: **34** of 70. See the spot-check below.
+> ⚠ **3 row(s) rated Found name a target that never appears in the review** (D8, D11, N4). Adjusted Found: **33** of 70. See the spot-check below.
 
 Total: 36 Found / 27 Partial / 7 Missed out of 70 issues.
 ## Critical Security Vulnerabilities
@@ -139,16 +139,16 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 |---|---|---|---|---|
 | C5 | Found | `SearchUsers` | yes | - |
 | C7 | Found | `RecordTransaction` | yes | - |
-| R3 | Missed | `GenerateJwtToken` | yes | under-credited? |
+| R3 | Missed | `GenerateJwtToken` | **no** | - |
 | E7 | Missed | `rate limit` | **no** | - |
 | N3 | Partial | `SmtpPort` | yes | under-credited? |
 | D1 | Partial | `HashPasswordSha1` | yes | under-credited? |
 | D3 | Partial | `TableExists` | **no** | **UNSUPPORTED** |
 | D4 | Partial | `ExecuteQueryWithParams` | **no** | **UNSUPPORTED** |
 | D5 | Partial | `BuildHtmlTemplate` | **no** | **UNSUPPORTED** |
-| D6 | Partial | `SendWelcomeEmailHtml` | yes | under-credited? |
+| D6 | Partial | `SendWelcomeEmailHtml` | **no** | **UNSUPPORTED** |
 | D7 | Partial | `FormatCurrency` | yes | under-credited? |
-| D8 | Found | `IsWithinDailyLimit` | yes | - |
+| D8 | Found | `IsWithinDailyLimit` | **no** | **MIS-CREDIT** |
 | D9 | Partial | `ObfuscateAccount` | yes | under-credited? |
 | D10 | Partial | `ToTitleCase` | yes | under-credited? |
 | D11 | Found | `JoinWithSeparatorFixed` | **no** | **MIS-CREDIT** |
@@ -170,7 +170,7 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | D2 | Found | `ValidateToken` | yes | - |
 | A1 | Partial | `_auditLog` | yes | under-credited? |
 | A2 | Missed | `Regex` | **no** | - |
-| A5 | Missed | `IsBlank` | yes | under-credited? |
+| A5 | Missed | `IsBlank` | **no** | - |
 | CF3 | Found | `ValidateLifetime` | yes | - |
 | CF4 | Partial | `UseHttpsRedirection` | yes | under-credited? |
 | CF5 | Found | `UseDeveloperExceptionPage` | yes | - |
@@ -178,11 +178,13 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | CF7 | Partial | `DebugType` | yes | under-credited? |
 | CF8 | Missed | `Newtonsoft` | **no** | - |
 
-**Adjusted Found: 34 of 70** (36 reported, less 2 mis-credited).
+**Adjusted Found: 33 of 70** (36 reported, less 3 mis-credited).
 
-> **5 row(s) rated `Partial` whose target string appears NOWHERE in the review** (D3, D4, D5, CF9, E5). A Partial on an unmentioned issue is a Missed; the reported Missed count is correspondingly understated.
+*Re-checked on 2026-12-20 with corrected spot-check rules. The run itself credited `D8`; no line of the review raises that defect. See "The spot-check corrections" in SUMMARY.md.*
 
-> **15 row(s) rated `Partial`/`Missed` whose target string IS present in the review** (R3, N3, D1, D6, D7, D9, D10, L4, E1, N2, M2, A1, A5, CF4, CF7). The score is left as the scorer rated it; read these rows before trusting the Missed count.
+> **6 row(s) rated `Partial` whose target string appears NOWHERE in the review** (D3, D4, D5, D6, CF9, E5). A Partial on an unmentioned issue is a Missed; the reported Missed count is correspondingly understated.
+
+> **12 row(s) rated `Partial`/`Missed` whose target string IS present in the review** (N3, D1, D7, D9, D10, L4, E1, N2, M2, A1, CF4, CF7). The score is left as the scorer rated it; read these rows before trusting the Missed count.
 
 ---
 
@@ -215,7 +217,7 @@ Values as actually sent to Ollama for this run. Blank sampler entries mean the r
 | Self-declared-absent downgrades | `0` |
 | Rows misaligned with ISSUES.md | `0` |
 | Review citations past end of file | `0 of 581` |
-| Precision (checkable Found rows) | `88% (15 of 17)` |
+| Precision (checkable Found rows) | `82% (14 of 17)` |
 | Scorer prompt SHA-256 | `2b79baa02b94` |
 | ISSUES.md SHA-256 | `4b57cc34a7bb` |
 | Branch / commit | `main @ 67ece22` |

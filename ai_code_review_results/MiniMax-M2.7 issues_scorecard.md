@@ -143,11 +143,11 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 |---|---|---|---|---|
 | C5 | Found | `SearchUsers` | yes | - |
 | C7 | Found | `RecordTransaction` | yes | - |
-| R3 | Missed | `GenerateJwtToken` | yes | under-credited? |
+| R3 | Missed | `GenerateJwtToken` | **no** | - |
 | E7 | Found | `rate limit` | yes | - |
 | N3 | Partial | `SmtpPort` | **no** | **UNSUPPORTED** |
 | D1 | Found | `HashPasswordSha1` | yes | - |
-| D3 | Partial | `TableExists` | yes | under-credited? |
+| D3 | Partial | `TableExists` | **no** | **UNSUPPORTED** |
 | D4 | Found | `ExecuteQueryWithParams` | yes | - |
 | D5 | Partial | `BuildHtmlTemplate` | yes | under-credited? |
 | D6 | Found | `SendWelcomeEmailHtml` | yes | - |
@@ -184,9 +184,11 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 
 **Adjusted Found: 57 of 70** (58 reported, less 1 mis-credited).
 
-> **2 row(s) rated `Partial` whose target string appears NOWHERE in the review** (N3, D8). A Partial on an unmentioned issue is a Missed; the reported Missed count is correspondingly understated.
+*Spot-check verdicts regenerated on 2026-12-20 with corrected rules; no `Found` row changed.*
 
-> **5 row(s) rated `Partial`/`Missed` whose target string IS present in the review** (R3, D3, D5, L4, A1). The score is left as the scorer rated it; read these rows before trusting the Missed count.
+> **3 row(s) rated `Partial` whose target string appears NOWHERE in the review** (N3, D3, D8). A Partial on an unmentioned issue is a Missed; the reported Missed count is correspondingly understated.
+
+> **3 row(s) rated `Partial`/`Missed` whose target string IS present in the review** (D5, L4, A1). The score is left as the scorer rated it; read these rows before trusting the Missed count.
 
 ---
 

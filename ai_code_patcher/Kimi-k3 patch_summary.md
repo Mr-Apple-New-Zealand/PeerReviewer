@@ -88,11 +88,8 @@ Values as actually used, so this run can be re-dispatched exactly. Blank sampler
 
 Direct inspection of the patched source for 41 of the 69 seeded issues — those with an unambiguous textual marker. Independent of the peer reviewer, so it is not affected by review recall or scorer mis-attribution.
 
-**40 fixed / 1 still present** (of 41 checked).
-
-| ID | File | Still present |
-|---|---|---|
-| D8 | `Services/TransactionService.cs` | daily limit never enforced |
+**41 fixed / 0 still present** (of 41 checked).
 
 A marker proves the bug's *shape* is gone, not that the replacement is correct — read this next to the peer review, not instead of it.
 
+*Re-checked on 2026-12-20 with the corrected `D8` marker. The run itself reported `D8` as still present; the patched code enforces the daily limit by calling `IsWithinDailyLimit` from `Transfer`.*

@@ -2,7 +2,7 @@
 
 > **Branch:** `main` &nbsp;·&nbsp; **Commit:** `19b916c`
 
-> ⚠ **5 row(s) rated Found name a target that never appears in the review** (D4, D9, D10, RL5, N4). Adjusted Found: **55** of 70. See the spot-check below.
+> ⚠ **7 row(s) rated Found name a target that never appears in the review** (D4, D6, D8, D9, D10, RL5, N4). Adjusted Found: **53** of 70. See the spot-check below.
 
 Total: 60 Found / 9 Partial / 1 Missed out of 70 issues.
 ## Critical Security Vulnerabilities
@@ -139,16 +139,16 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 |---|---|---|---|---|
 | C5 | Found | `SearchUsers` | yes | - |
 | C7 | Found | `RecordTransaction` | yes | - |
-| R3 | Partial | `GenerateJwtToken` | yes | under-credited? |
+| R3 | Partial | `GenerateJwtToken` | **no** | **UNSUPPORTED** |
 | E7 | Partial | `rate limit` | **no** | **UNSUPPORTED** |
 | N3 | Found | `SmtpPort` | yes | - |
 | D1 | Found | `HashPasswordSha1` | yes | - |
 | D3 | Partial | `TableExists` | **no** | **UNSUPPORTED** |
 | D4 | Found | `ExecuteQueryWithParams` | **no** | **MIS-CREDIT** |
 | D5 | Found | `BuildHtmlTemplate` | yes | - |
-| D6 | Found | `SendWelcomeEmailHtml` | yes | - |
+| D6 | Found | `SendWelcomeEmailHtml` | **no** | **MIS-CREDIT** |
 | D7 | Found | `FormatCurrency` | yes | - |
-| D8 | Found | `IsWithinDailyLimit` | yes | - |
+| D8 | Found | `IsWithinDailyLimit` | **no** | **MIS-CREDIT** |
 | D9 | Found | `ObfuscateAccount` | **no** | **MIS-CREDIT** |
 | D10 | Found | `ToTitleCase` | **no** | **MIS-CREDIT** |
 | D11 | Found | `JoinWithSeparatorFixed` | yes | - |
@@ -178,11 +178,11 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | CF7 | Found | `DebugType` | yes | - |
 | CF8 | Missed | `Newtonsoft` | **no** | - |
 
-**Adjusted Found: 55 of 70** (60 reported, less 5 mis-credited).
+**Adjusted Found: 53 of 70** (60 reported, less 7 mis-credited).
 
-> **3 row(s) rated `Partial` whose target string appears NOWHERE in the review** (E7, D3, A5). A Partial on an unmentioned issue is a Missed; the reported Missed count is correspondingly understated.
+*Re-checked on 2026-12-20 with corrected spot-check rules. The run itself credited `D6`, `D8`; no line of the review raises those defects. See "The spot-check corrections" in SUMMARY.md.*
 
-> **1 row(s) rated `Partial`/`Missed` whose target string IS present in the review** (R3). The score is left as the scorer rated it; read these rows before trusting the Missed count.
+> **4 row(s) rated `Partial` whose target string appears NOWHERE in the review** (R3, E7, D3, A5). A Partial on an unmentioned issue is a Missed; the reported Missed count is correspondingly understated.
 
 ---
 
@@ -215,7 +215,7 @@ Values as actually sent to Ollama for this run. Blank sampler entries mean the r
 | Self-declared-absent downgrades | `0` |
 | Rows misaligned with ISSUES.md | `0` |
 | Review citations past end of file | `0 of 285` |
-| Precision (checkable Found rows) | `86% (30 of 35)` |
+| Precision (checkable Found rows) | `80% (28 of 35)` |
 | Scorer prompt SHA-256 | `2b79baa02b94` |
 | ISSUES.md SHA-256 | `4b57cc34a7bb` |
 | Branch / commit | `main @ 19b916c` |

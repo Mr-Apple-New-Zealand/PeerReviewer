@@ -6,7 +6,9 @@
 ## Score
 Total: 69 Found / 0 Partial / 1 Missed out of 70 issues (98.6% Found)
 
-> **⚠ Spot-check: 3 row(s) rated Found (CF9, N2, N4) name a target absent from the review. Adjusted: 66 Found (94.3%).**
+> **⚠ Spot-check: 5 row(s) rated Found (R3, CF9, N2, N4, A5) name a target absent from the review. Adjusted: 64 Found (91.4%).**
+>
+> *Re-checked on 2026-12-20 with corrected spot-check rules. The run itself credited `R3`, `A5`; no line of the review raises those defects. See "The spot-check corrections" in SUMMARY.md.*
 
 Scorer grounding: enforce mode, 1 row(s) downgraded for unsupported evidence (CF8)
 

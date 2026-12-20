@@ -7,6 +7,8 @@
 Total: 58 Found / 7 Partial / 5 Missed out of 70 issues (82.9% Found)
 
 > **⚠ Spot-check: 1 row(s) rated Found (D11) name a target absent from the review. Adjusted: 57 Found (81.4%).**
+>
+> *Spot-check verdicts regenerated on 2026-12-20 with corrected rules; no `Found` row changed.*
 
 Scorer grounding: enforce mode, 5 row(s) downgraded for unsupported evidence (R3, E2, N4, N5, M4)
 

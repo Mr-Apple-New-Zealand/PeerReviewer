@@ -2,7 +2,7 @@
 
 > **Branch:** `main` &nbsp;·&nbsp; **Commit:** `67ece22`
 
-> ⚠ **5 row(s) rated Found name a target that never appears in the review** (D8, D10, CF9, N4, A5). Adjusted Found: **58** of 70. See the spot-check below.
+> ⚠ **6 row(s) rated Found name a target that never appears in the review** (D6, D8, D10, CF9, N4, A5). Adjusted Found: **57** of 70. See the spot-check below.
 
 Total: 63 Found / 0 Partial / 7 Missed out of 70 issues.
 ## Critical Security Vulnerabilities
@@ -139,14 +139,14 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 |---|---|---|---|---|
 | C5 | Found | `SearchUsers` | yes | - |
 | C7 | Found | `RecordTransaction` | yes | - |
-| R3 | Missed | `GenerateJwtToken` | yes | under-credited? |
+| R3 | Missed | `GenerateJwtToken` | **no** | - |
 | E7 | Found | `rate limit` | yes | - |
 | N3 | Found | `SmtpPort` | yes | - |
 | D1 | Found | `HashPasswordSha1` | yes | - |
 | D3 | Missed | `TableExists` | **no** | - |
 | D4 | Missed | `ExecuteQueryWithParams` | **no** | - |
 | D5 | Found | `BuildHtmlTemplate` | yes | - |
-| D6 | Found | `SendWelcomeEmailHtml` | yes | - |
+| D6 | Found | `SendWelcomeEmailHtml` | **no** | **MIS-CREDIT** |
 | D7 | Found | `FormatCurrency` | yes | - |
 | D8 | Found | `IsWithinDailyLimit` | **no** | **MIS-CREDIT** |
 | D9 | Missed | `ObfuscateAccount` | **no** | - |
@@ -178,9 +178,9 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | CF7 | Found | `DebugType` | yes | - |
 | CF8 | Missed | `Newtonsoft` | **no** | - |
 
-**Adjusted Found: 58 of 70** (63 reported, less 5 mis-credited).
+**Adjusted Found: 57 of 70** (63 reported, less 6 mis-credited).
 
-> **1 row(s) rated `Partial`/`Missed` whose target string IS present in the review** (R3). The score is left as the scorer rated it; read these rows before trusting the Missed count.
+*Re-checked on 2026-12-20 with corrected spot-check rules. The run itself credited `D6`; no line of the review raises that defect. See "The spot-check corrections" in SUMMARY.md.*
 
 ### Self-hedged ratings
 
@@ -191,7 +191,7 @@ Rows rated `Found` whose own Note concedes the review did not cover the target. 
 | E6 | `but does not` | "SampleBankingApp/Data/DatabaseHelper.cs \| 50-57 \| `ExecuteNonQuery` opens connection but does not dispose `SqlCommand` or close connection on exception \| Use `using` for command/c |
 | RL3 | `but does not` | "SampleBankingApp/Data/DatabaseHelper.cs \| 50-57 \| `ExecuteNonQuery` opens connection but does not dispose `SqlCommand` or close connection on exception \| Use `using` for command/c |
 
-**Plausible floor: 56 of 70** (adjusted 58, less 2 self-hedged).
+**Plausible floor: 55 of 70** (adjusted 57, less 2 self-hedged).
 
 ---
 
@@ -224,7 +224,7 @@ Values as actually sent to Ollama for this run. Blank sampler entries mean the r
 | Self-declared-absent downgrades | `0` |
 | Rows misaligned with ISSUES.md | `0` |
 | Review citations past end of file | `0 of 126` |
-| Precision (checkable Found rows) | `86% (30 of 35)` |
+| Precision (checkable Found rows) | `83% (29 of 35)` |
 | Scorer prompt SHA-256 | `2b79baa02b94` |
 | ISSUES.md SHA-256 | `4b57cc34a7bb` |
 | Branch / commit | `main @ 67ece22` |

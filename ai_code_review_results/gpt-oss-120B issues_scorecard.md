@@ -2,7 +2,7 @@
 
 > **Branch:** `main` &nbsp;·&nbsp; **Commit:** `1224407`
 
-> ⚠ **4 row(s) rated Found name a target that never appears in the review** (D3, L4, E5, M2). Adjusted Found: **58** of 70. See the spot-check below.
+> ⚠ **5 row(s) rated Found name a target that never appears in the review** (R3, D3, L4, E5, M2). Adjusted Found: **57** of 70. See the spot-check below.
 
 Total: 62 Found / 0 Partial / 8 Missed out of 70 issues.
 ## Critical Security Vulnerabilities
@@ -139,7 +139,7 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 |---|---|---|---|---|
 | C5 | Found | `SearchUsers` | yes | - |
 | C7 | Found | `RecordTransaction` | yes | - |
-| R3 | Found | `GenerateJwtToken` | yes | - |
+| R3 | Found | `GenerateJwtToken` | **no** | **MIS-CREDIT** |
 | E7 | Missed | `rate limit` | **no** | - |
 | N3 | Missed | `SmtpPort` | yes | under-credited? |
 | D1 | Found | `HashPasswordSha1` | yes | - |
@@ -178,7 +178,9 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | CF7 | Found | `DebugType` | yes | - |
 | CF8 | Missed | `Newtonsoft` | **no** | - |
 
-**Adjusted Found: 58 of 70** (62 reported, less 4 mis-credited).
+**Adjusted Found: 57 of 70** (62 reported, less 5 mis-credited).
+
+*Re-checked on 2026-12-20 with corrected spot-check rules. The run itself credited `R3`; no line of the review raises that defect. See "The spot-check corrections" in SUMMARY.md.*
 
 > **1 row(s) rated `Partial`/`Missed` whose target string IS present in the review** (N3). The score is left as the scorer rated it; read these rows before trusting the Missed count.
 
@@ -191,7 +193,7 @@ Rows rated `Found` whose own Note concedes the review did not cover the target. 
 | L4 | `but does not` | TransactionService.cs line 60: "Deposit adds `interestBonus` but does not enforce daily limit or fee logic; may allow unlimited deposits." |
 | M2 | `but does not` | TransactionService.cs line 60: "Deposit adds `interestBonus` but does not enforce daily limit or fee logic; may allow unlimited deposits." |
 
-**Plausible floor: 58 of 70** (adjusted 58, less 0 self-hedged).
+**Plausible floor: 57 of 70** (adjusted 57, less 0 self-hedged).
 
 ---
 
@@ -224,7 +226,7 @@ Values as actually sent to Ollama for this run. Blank sampler entries mean the r
 | Self-declared-absent downgrades | `0` |
 | Rows misaligned with ISSUES.md | `0` |
 | Review citations past end of file | `1 of 55` |
-| Precision (checkable Found rows) | `89% (31 of 35)` |
+| Precision (checkable Found rows) | `86% (30 of 35)` |
 | Scorer prompt SHA-256 | `2b79baa02b94` |
 | ISSUES.md SHA-256 | `4b57cc34a7bb` |
 | Branch / commit | `main @ 1224407` |

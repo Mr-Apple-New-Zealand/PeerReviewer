@@ -2,6 +2,8 @@
 
 > **Branch:** `main` &nbsp;·&nbsp; **Commit:** `04c7dd4`
 
+> ⚠ **2 row(s) rated Found name a target that never appears in the review** (D6, D8). Adjusted Found: **39** of 70. See the spot-check below.
+
 Total: 41 Found / 28 Partial / 1 Missed out of 70 issues.
 ## Critical Security Vulnerabilities
 
@@ -137,16 +139,16 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 |---|---|---|---|---|
 | C5 | Found | `SearchUsers` | yes | - |
 | C7 | Found | `RecordTransaction` | yes | - |
-| R3 | Partial | `GenerateJwtToken` | yes | under-credited? |
+| R3 | Partial | `GenerateJwtToken` | **no** | **UNSUPPORTED** |
 | E7 | Partial | `rate limit` | **no** | **UNSUPPORTED** |
 | N3 | Found | `SmtpPort` | yes | - |
 | D1 | Found | `HashPasswordSha1` | yes | - |
 | D3 | Partial | `TableExists` | **no** | **UNSUPPORTED** |
 | D4 | Partial | `ExecuteQueryWithParams` | **no** | **UNSUPPORTED** |
 | D5 | Partial | `BuildHtmlTemplate` | **no** | **UNSUPPORTED** |
-| D6 | Found | `SendWelcomeEmailHtml` | yes | - |
+| D6 | Found | `SendWelcomeEmailHtml` | **no** | **MIS-CREDIT** |
 | D7 | Found | `FormatCurrency` | yes | - |
-| D8 | Found | `IsWithinDailyLimit` | yes | - |
+| D8 | Found | `IsWithinDailyLimit` | **no** | **MIS-CREDIT** |
 | D9 | Partial | `ObfuscateAccount` | **no** | **UNSUPPORTED** |
 | D10 | Partial | `ToTitleCase` | **no** | **UNSUPPORTED** |
 | D11 | Found | `JoinWithSeparatorFixed` | yes | - |
@@ -161,7 +163,7 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | E5 | Found | `ex.Message` | yes | - |
 | RL4 | Found | `SmtpClient` | yes | - |
 | RL5 | Found | `MailMessage` | yes | - |
-| N2 | Partial | `Rows[0]` | yes | under-credited? |
+| N2 | Partial | `Rows[0]` | **no** | **UNSUPPORTED** |
 | N4 | Partial | `ToUpper` | **no** | **UNSUPPORTED** |
 | M1 | Found | `TransactionFeeRate` | yes | - |
 | M2 | Found | `1000000` | yes | - |
@@ -176,11 +178,13 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | CF7 | Found | `DebugType` | yes | - |
 | CF8 | Found | `Newtonsoft` | yes | - |
 
-No mis-credits detected in the watchlist.
+**Adjusted Found: 39 of 70** (41 reported, less 2 mis-credited).
 
-> **10 row(s) rated `Partial` whose target string appears NOWHERE in the review** (E7, D3, D4, D5, D9, D10, CF9, N4, A1, A5). A Partial on an unmentioned issue is a Missed; the reported Missed count is correspondingly understated.
+*Re-checked on 2026-12-20 with corrected spot-check rules. The run itself credited `D6`, `D8`; no line of the review raises those defects. See "The spot-check corrections" in SUMMARY.md.*
 
-> **6 row(s) rated `Partial`/`Missed` whose target string IS present in the review** (R3, UT, C3, C9, E1, N2). The score is left as the scorer rated it; read these rows before trusting the Missed count.
+> **12 row(s) rated `Partial` whose target string appears NOWHERE in the review** (R3, E7, D3, D4, D5, D9, D10, CF9, N2, N4, A1, A5). A Partial on an unmentioned issue is a Missed; the reported Missed count is correspondingly understated.
+
+> **4 row(s) rated `Partial`/`Missed` whose target string IS present in the review** (UT, C3, C9, E1). The score is left as the scorer rated it; read these rows before trusting the Missed count.
 
 ---
 
@@ -213,7 +217,7 @@ Values as actually sent to Ollama for this run. Blank sampler entries mean the r
 | Self-declared-absent downgrades | `0` |
 | Rows misaligned with ISSUES.md | `0` |
 | Review citations past end of file | `1 of 97` |
-| Precision (checkable Found rows) | `100% (24 of 24)` |
+| Precision (checkable Found rows) | `92% (22 of 24)` |
 | Scorer prompt SHA-256 | `2b79baa02b94` |
 | ISSUES.md SHA-256 | `4b57cc34a7bb` |
 | Branch / commit | `main @ 04c7dd4` |

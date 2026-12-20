@@ -6,7 +6,9 @@
 ## Score
 Total: 69 Found / 0 Partial / 1 Missed out of 70 issues (98.6% Found)
 
-> Zero Partial ratings — spot-check found no mis-credits, but worth a second look.
+> **⚠ Spot-check: 2 row(s) rated Found (R3, M1) name a target absent from the review. Adjusted: 67 Found (95.7%).**
+>
+> *Re-checked on 2026-12-20 with corrected spot-check rules. The run itself credited `R3`, `M1`; no line of the review raises those defects. See "The spot-check corrections" in SUMMARY.md.*
 
 Scorer grounding: enforce mode, 0 row(s) downgraded for unsupported evidence
 

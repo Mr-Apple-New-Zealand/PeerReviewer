@@ -6,7 +6,11 @@
 ## Score
 Total: 69 Found / 1 Partial / 0 Missed out of 70 issues (98.6% Found)
 
-> **⚠ 1 row(s) rated Found concede in their own Note that the review fell short (N1). Plausible floor: 68 Found.**
+> **⚠ Spot-check: 1 row(s) rated Found (M1) name a target absent from the review. Adjusted: 68 Found (97.1%).**
+>
+> *Re-checked on 2026-12-20 with corrected spot-check rules. The run itself credited `M1`; no line of the review raises that defect. See "The spot-check corrections" in SUMMARY.md.*
+>
+> **⚠ 1 row(s) rated Found concede in their own Note that the review fell short (N1). Plausible floor: 67 Found.**
 
 Scorer grounding: enforce mode, 0 row(s) downgraded for unsupported evidence
 

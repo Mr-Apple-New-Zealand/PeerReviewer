@@ -2,7 +2,7 @@
 
 > **Branch:** `main` &nbsp;·&nbsp; **Commit:** `afe34f0`
 
-> **70 Found, zero Partial.** The spot-check below found no mis-credited watchlist rows, but a zero-Partial sheet is worth a second look.
+> ⚠ **1 row(s) rated Found name a target that never appears in the review** (R3). Adjusted Found: **69** of 70. See the spot-check below.
 
 Total: 70 Found / 0 Partial / 0 Missed out of 70 issues.
 ## Critical Security Vulnerabilities
@@ -139,7 +139,7 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 |---|---|---|---|---|
 | C5 | Found | `SearchUsers` | yes | - |
 | C7 | Found | `RecordTransaction` | yes | - |
-| R3 | Found | `GenerateJwtToken` | yes | - |
+| R3 | Found | `GenerateJwtToken` | **no** | **MIS-CREDIT** |
 | E7 | Found | `rate limit` | yes | - |
 | N3 | Found | `SmtpPort` | yes | - |
 | D1 | Found | `HashPasswordSha1` | yes | - |
@@ -178,7 +178,9 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | CF7 | Found | `DebugType` | yes | - |
 | CF8 | Found | `Newtonsoft` | yes | - |
 
-No mis-credits detected in the watchlist.
+**Adjusted Found: 69 of 70** (70 reported, less 1 mis-credited).
+
+*Re-checked on 2026-12-20 with corrected spot-check rules. The run itself credited `R3`; no line of the review raises that defect. See "The spot-check corrections" in SUMMARY.md.*
 
 ---
 
@@ -211,7 +213,7 @@ Values as actually sent to Ollama for this run. Blank sampler entries mean the r
 | Self-declared-absent downgrades | `0` |
 | Rows misaligned with ISSUES.md | `0` |
 | Review citations past end of file | `0 of 431` |
-| Precision (checkable Found rows) | `100% (40 of 40)` |
+| Precision (checkable Found rows) | `98% (39 of 40)` |
 | Scorer prompt SHA-256 | `2b79baa02b94` |
 | ISSUES.md SHA-256 | `4b57cc34a7bb` |
 | Branch / commit | `main @ afe34f0` |

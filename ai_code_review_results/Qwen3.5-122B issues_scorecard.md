@@ -2,7 +2,7 @@
 
 > **Branch:** `main` &nbsp;·&nbsp; **Commit:** `67ece22`
 
-> ⚠ **3 row(s) rated Found name a target that never appears in the review** (CF9, N2, N4). Adjusted Found: **66** of 70. See the spot-check below.
+> ⚠ **5 row(s) rated Found name a target that never appears in the review** (R3, CF9, N2, N4, A5). Adjusted Found: **64** of 70. See the spot-check below.
 
 Total: 69 Found / 0 Partial / 1 Missed out of 70 issues.
 ## Critical Security Vulnerabilities
@@ -139,7 +139,7 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 |---|---|---|---|---|
 | C5 | Found | `SearchUsers` | yes | - |
 | C7 | Found | `RecordTransaction` | yes | - |
-| R3 | Found | `GenerateJwtToken` | yes | - |
+| R3 | Found | `GenerateJwtToken` | **no** | **MIS-CREDIT** |
 | E7 | Found | `rate limit` | yes | - |
 | N3 | Found | `SmtpPort` | yes | - |
 | D1 | Found | `HashPasswordSha1` | yes | - |
@@ -170,7 +170,7 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | D2 | Found | `ValidateToken` | yes | - |
 | A1 | Found | `_auditLog` | yes | - |
 | A2 | Found | `Regex` | yes | - |
-| A5 | Found | `IsBlank` | yes | - |
+| A5 | Found | `IsBlank` | **no** | **MIS-CREDIT** |
 | CF3 | Found | `ValidateLifetime` | yes | - |
 | CF4 | Found | `UseHttpsRedirection` | yes | - |
 | CF5 | Found | `UseDeveloperExceptionPage` | yes | - |
@@ -178,7 +178,9 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | CF7 | Found | `DebugType` | yes | - |
 | CF8 | Missed | `Newtonsoft` | **no** | - |
 
-**Adjusted Found: 66 of 70** (69 reported, less 3 mis-credited).
+**Adjusted Found: 64 of 70** (69 reported, less 5 mis-credited).
+
+*Re-checked on 2026-12-20 with corrected spot-check rules. The run itself credited `R3`, `A5`; no line of the review raises those defects. See "The spot-check corrections" in SUMMARY.md.*
 
 ---
 
@@ -211,7 +213,7 @@ Values as actually sent to Ollama for this run. Blank sampler entries mean the r
 | Self-declared-absent downgrades | `0` |
 | Rows misaligned with ISSUES.md | `0` |
 | Review citations past end of file | `0 of 141` |
-| Precision (checkable Found rows) | `92% (36 of 39)` |
+| Precision (checkable Found rows) | `87% (34 of 39)` |
 | Scorer prompt SHA-256 | `2b79baa02b94` |
 | ISSUES.md SHA-256 | `4b57cc34a7bb` |
 | Branch / commit | `main @ 67ece22` |

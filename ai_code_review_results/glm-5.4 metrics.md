@@ -1,0 +1,51 @@
+# AI Model Performance Metrics
+
+> **Branch:** `main` &nbsp;·&nbsp; **Commit:** `c0b9538` &nbsp;·&nbsp; **Run:** #244
+
+
+## Score
+Total: 69 Found / 0 Partial / 1 Missed out of 70 issues (98.6% Found)
+
+> **⚠ Spot-check: 1 row(s) rated Found (M1) name a target absent from the review. Adjusted: 68 Found (97.1%).**
+>
+> *Re-checked on 2026-12-20 with corrected spot-check rules. The run itself credited `M1`; no line of the review raises that defect. See "The spot-check corrections" in SUMMARY.md.*
+
+Scorer grounding: enforce mode, 1 row(s) downgraded for unsupported evidence (R3)
+
+## Review Performance
+**Model:** `glm-5.4:cloud`
+
+| Metric | Value |
+|--------|-------|
+| Total time | 1m 39s |
+| Model load time | 0.0s |
+| Inference time | 1m 39s |
+| Sampler | temp 0.0, top_p (model default), top_k (model default) |
+| Reasoning | system (model default), think (model default) |
+| Prompt tokens | 10,231 |
+| Output tokens | 21,718 of 100,000 limit |
+| Answer / reasoning split | 32,124 chars answer, 59,946 chars reasoning |
+| Output speed | 0.0 tok/s |
+| Prompt speed | 0.0 tok/s |
+| Context window | 65,536 tokens |
+| Context utilization | 48.8% |
+| Content truncated | No |
+| Completed naturally | Yes |
+
+## Scoring Performance
+**Model:** `Qwen3-Coder-30B-imatrix:Q3_K_M`
+
+| Metric | Value |
+|--------|-------|
+| Total time | 53.9s |
+| Model load time | 3.8s |
+| Prompt tokens | 13,366 |
+| Output tokens | 6,930 |
+| Output speed | 143.8 tok/s |
+| Prompt speed | 7074.3 tok/s |
+| Completed naturally | Yes |
+
+## Combined
+| Metric | Value |
+|--------|-------|
+| Review + scoring time | 2m 33s |

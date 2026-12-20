@@ -139,7 +139,7 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 |---|---|---|---|---|
 | C5 | Found | `SearchUsers` | yes | - |
 | C7 | Found | `RecordTransaction` | yes | - |
-| R3 | Missed | `GenerateJwtToken` | yes | under-credited? |
+| R3 | Missed | `GenerateJwtToken` | **no** | - |
 | E7 | Found | `rate limit` | yes | - |
 | N3 | Found | `SmtpPort` | yes | - |
 | D1 | Found | `HashPasswordSha1` | yes | - |
@@ -165,7 +165,7 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | RL5 | Found | `MailMessage` | yes | - |
 | N2 | Found | `Rows[0]` | yes | - |
 | N4 | Found | `ToUpper` | yes | - |
-| M1 | Missed | `TransactionFeeRate` | yes | under-credited? |
+| M1 | Missed | `TransactionFeeRate` | **no** | - |
 | M2 | Found | `1000000` | yes | - |
 | D2 | Found | `ValidateToken` | yes | - |
 | A1 | Found | `_auditLog` | yes | - |
@@ -180,7 +180,7 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 
 No mis-credits detected in the watchlist.
 
-> **2 row(s) rated `Partial`/`Missed` whose target string IS present in the review** (R3, M1). The score is left as the scorer rated it; read these rows before trusting the Missed count.
+*Spot-check verdicts regenerated on 2026-12-20 with corrected rules; no `Found` row changed.*
 
 ---
 

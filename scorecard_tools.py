@@ -580,7 +580,7 @@ WATCHLIST = {
     "RL5": ["MailMessage"],
     "N2":  ["Rows[0]", "Rows.Count"],
     "N4":  ["ToUpper"],
-    # Widened: reviews commonly cite the value 0.015 rather than the identifier.
+    # Shown in the table only; presence is decided by _m1_present below.
     "M1":  ["TransactionFeeRate", "MaxTransactionsPerDay", "0.015", "fee rate"],
     "M2":  ["1000000", "1_000_000"],
     "D2":  ["ValidateToken"],
@@ -628,6 +628,12 @@ def _symbol_bodies(source_root: str) -> dict:
                 defs.append((m.group(1), i))
         for idx, (name, start) in enumerate(defs):
             end = defs[idx + 1][1] - 1 if idx + 1 < len(defs) else len(lines)
+            # Attributes, doc comments and blank lines directly above the next
+            # definition belong to it, not to this one. Without this, a citation
+            # of ExecuteQueryWithParams' [Obsolete] line resolved to TableExists.
+            while end > start and (not lines[end - 1].strip()
+                                   or lines[end - 1].lstrip().startswith(("[", "//"))):
+                end -= 1
             out.setdefault(name.lower(), []).append((path.name.lower(), start, end))
     return out
 
@@ -680,6 +686,127 @@ def _located(target: str, cites: set, symbols: dict, source_root: str) -> bool:
     return bool(_literal_lines(target, source_root) & cites)
 
 
+# M1 is "the fee rate and the daily limit are source constants that belong in
+# configuration". A name match is not enough for this one: both constants are
+# routinely named for other reasons -- "IsWithinDailyLimit is never called, so
+# MaxTransactionsPerDay is never enforced" is D8, and "fee rounding at 0.015m is
+# untested" is a test suggestion. The plain target match passed a wrong Found on
+# two sheets (Muse-Glimmer-1.5-30B, glm-5.4), and the location fallback would
+# have passed them too, since both constants are also *used* on lines 39 and 84.
+#
+# So the subject and the complaint must sit on the same line of the review: one
+# of the two constants (by name, by value, in words, or by citing the line that
+# declares it) together with wording that it is hardcoded or belongs in config.
+_M1_SUBJECT = re.compile(
+    r"transactionfeerate|maxtransactionsperday|0\.015|fee[ -]rate|"
+    r"transactions?[ -]per[ -]day|daily[ -]transactions?|"
+    r"transactionservice\.cs`?\s*(?:\|\s*|:)(?:1[12]|11\s*[-–]\s*12)\b",
+    re.IGNORECASE)
+_M1_COMPLAINT = re.compile(
+    r"hard-?cod|magic|configurable|appsettings|"
+    r"\b(?:to|in|into|from|via|through)\s+(?:a\s+|the\s+)?(?:config|settings|options)",
+    re.IGNORECASE)
+
+
+def _m1_present(review_text: str) -> bool:
+    return any(_M1_SUBJECT.search(line) and _M1_COMPLAINT.search(line)
+               for line in review_text.splitlines())
+
+
+# Rows whose presence needs more than "the target string appears somewhere".
+_CUSTOM_PRESENT = {"M1": _m1_present}
+
+
+# ------------------------------------------------------------------------
+# Line-level rules.
+#
+# An audit of all 39 remaining rows against 26 archived reviews found the M1
+# fault on nine more: the target is a method or expression that reviews name
+# for OTHER reasons, so "appears somewhere" credited a different finding.
+# GenerateJwtToken turns up in null-check, token-expiry and missing-test rows
+# (R3, 8 sheets); IsWithinDailyLimit and SendWelcomeEmailHtml in test and
+# disposal rows (D8, D6); Rows[0] in other files (N2).
+#
+# For these rows one line of the review must carry both the subject -- the
+# target by name, or a citation of where it lives -- and wording for THIS
+# defect. Test suggestions are skipped: "GetUsersPage lacks tests for the
+# off-by-one" proposes a test, it does not report the bug.
+# ------------------------------------------------------------------------
+_DEAD_WORDING = (
+    r"never (?:called|used|invoked|referenced|registered|integrated)|"
+    r"not (?:called|used|invoked|referenced)|unused|\bdead\b|uncalled|unreferenced|"
+    r"no (?:callers?|call sites?|references?|usages?|invocations?)|orphan|"
+    r"zero (?:callers|references)|without (?:any )?callers?|"
+    r"appears only at its own definition")
+_LINE_RULES = {
+    "R3": r"responsibilit|does too much|too many (?:things|concerns|jobs)|\bsplit|decompos|"
+          r"break (?:it |this )?(?:up|into)|extract\w* [^|]*(?:method|helper|function)|"
+          r"helper (?:method|function)|(?:method|function)[^|]*(?:too|overly) long|"
+          r"long method|\bsrp\b|single[- ]responsib",
+    "C7": r"sql|inject|interpolat|concaten|parameteri[sz]",
+    "L3": r"off[- ]?by[- ]?one|\bskip|offset|page ?- ?1|first page|page 1\b|"
+          r"page ?\* ?pagesize|zero-?based|1-?based|one-?based",
+    "D2": r"unreachable|dead code|after (?:the |an )?(?:unconditional )?`?return|"
+          r"never (?:execut|reach|run)|cannot be reached|not reachable|unconditional|"
+          r"without (?:actually )?validating",
+    "D3": _DEAD_WORDING,
+    "D6": _DEAD_WORDING,
+    "D8": _DEAD_WORDING + r"|(?:never|not) enforced|unenforced",
+    "A5": r"isnullorwhitespace|reimplement|re-implement|duplicat|\bbcl\b|built-?in|reinvent|"
+          r"redundant|framework|standard library|already (?:exists|provided)",
+    # N2 is the unchecked Rows[0] in Transfer. Rows[0] is unchecked in four other
+    # places, so the line must also place it in Transfer.
+    "N2": r"transfer|fromuser|touser|sender|recipient|receiver|"
+          r"transactionservice\.cs`?\s*(?:\|\s*|:)\s*3[4-9]\b",
+}
+_LINE_RULES = {k: re.compile(v, re.IGNORECASE) for k, v in _LINE_RULES.items()}
+_TEST_SUGGESTION = re.compile(r"\b(?:unit )?tests?\b|untested|coverage", re.IGNORECASE)
+# N2's target is punctuation a prose review may spell out.
+_EXTRA_SUBJECT = {"N2": re.compile(r"rows index 0|rows count", re.IGNORECASE)}
+
+
+def _line_rule_present(rid, review_text, symbols, source_root):
+    """True if one non-test line carries both the row's subject and its defect."""
+    rule, targets = _LINE_RULES[rid], WATCHLIST[rid]
+    extra = _EXTRA_SUBJECT.get(rid)
+    for line in review_text.splitlines():
+        if not rule.search(line):
+            continue
+        # Judge "is this a test suggestion" on the finding, not on the fix: a
+        # dead-code row may recommend "remove or add unit tests" and is still
+        # a dead-code finding. In a table row the last cell is the fix.
+        cells = [c for c in line.strip().strip("|").split("|")]
+        finding = "|".join(cells[:-1]) if len(cells) >= 3 else line
+        if _TEST_SUGGESTION.search(finding):
+            continue
+        low = line.lower()
+        if any(t.lower() in low for t in targets) or (extra and extra.search(line)):
+            return True
+        cites = _review_citations(line) if symbols else set()
+        if cites and any(_located(t, cites, symbols, source_root) for t in targets):
+            return True
+    return False
+
+
+# Some models write identifiers as plain words: "appsettings Production json",
+# "ex Message". The Muse-Glimmer-1.5-30B review contains no backtick and no
+# dotted name at all, so `appsettings.Production` never matched a review that
+# reports the missing file outright. Targets are therefore also compared with
+# punctuation reduced to spaces. Short or purely numeric targets ("5%", "0.05",
+# "MD5", "Rows[0]") are excluded: stripped of punctuation they match anything.
+_LOOSE_MIN = 8
+
+
+def _loose(text: str) -> str:
+    return " " + re.sub(r"[^a-z0-9]+", " ", text.lower()).strip() + " "
+
+
+def _loose_match(target: str, loose_review: str) -> bool:
+    key = _loose(target)
+    return (len(key.strip()) >= _LOOSE_MIN and re.search(r"[a-z]", key) is not None
+            and key in loose_review)
+
+
 def spot_check(md, review_text, source_root="SampleBankingApp"):
     status_by_id = {}
     for line in md.splitlines():
@@ -688,6 +815,7 @@ def spot_check(md, review_text, source_root="SampleBankingApp"):
         if m_id and m:
             status_by_id.setdefault(m_id.group(1).upper(), m.group(1).capitalize())
     low = review_text.lower()
+    loose_review = _loose(review_text)
     # A review may name the symbol OR point at the line it lives on. Both are
     # evidence; testing only the first penalises location-anchored reviews.
     try:
@@ -701,9 +829,15 @@ def spot_check(md, review_text, source_root="SampleBankingApp"):
         status = status_by_id.get(rid)
         if status is None:
             continue
-        present = any(t.lower() in low for t in targets)
-        if not present and cites:
-            present = any(_located(t, cites, symbols, source_root) for t in targets)
+        if rid in _CUSTOM_PRESENT:
+            present = _CUSTOM_PRESENT[rid](review_text)
+        elif rid in _LINE_RULES:
+            present = _line_rule_present(rid, review_text, symbols, source_root)
+        else:
+            present = (any(t.lower() in low for t in targets)
+                       or any(_loose_match(t, loose_review) for t in targets))
+            if not present and cites:
+                present = any(_located(t, cites, symbols, source_root) for t in targets)
         verdict = "-"
         if status == "Found" and not present:
             verdict = "**MIS-CREDIT**"

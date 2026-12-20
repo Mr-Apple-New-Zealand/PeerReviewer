@@ -2,7 +2,7 @@
 
 > **Branch:** `main` &nbsp;·&nbsp; **Commit:** `67ece22`
 
-> ⚠ **1 row(s) rated Found name a target that never appears in the review** (N4). Adjusted Found: **69** of 70. See the spot-check below.
+> ⚠ **3 row(s) rated Found name a target that never appears in the review** (R3, N4, M1). Adjusted Found: **67** of 70. See the spot-check below.
 
 Total: 70 Found / 0 Partial / 0 Missed out of 70 issues.
 ## Critical Security Vulnerabilities
@@ -139,7 +139,7 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 |---|---|---|---|---|
 | C5 | Found | `SearchUsers` | yes | - |
 | C7 | Found | `RecordTransaction` | yes | - |
-| R3 | Found | `GenerateJwtToken` | yes | - |
+| R3 | Found | `GenerateJwtToken` | **no** | **MIS-CREDIT** |
 | E7 | Found | `rate limit` | yes | - |
 | N3 | Found | `SmtpPort` | yes | - |
 | D1 | Found | `HashPasswordSha1` | yes | - |
@@ -165,7 +165,7 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | RL5 | Found | `MailMessage` | yes | - |
 | N2 | Found | `Rows[0]` | yes | - |
 | N4 | Found | `ToUpper` | **no** | **MIS-CREDIT** |
-| M1 | Found | `TransactionFeeRate` | yes | - |
+| M1 | Found | `TransactionFeeRate` | **no** | **MIS-CREDIT** |
 | M2 | Found | `1000000` | yes | - |
 | D2 | Found | `ValidateToken` | yes | - |
 | A1 | Found | `_auditLog` | yes | - |
@@ -178,7 +178,9 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | CF7 | Found | `DebugType` | yes | - |
 | CF8 | Found | `Newtonsoft` | yes | - |
 
-**Adjusted Found: 69 of 70** (70 reported, less 1 mis-credited).
+**Adjusted Found: 67 of 70** (70 reported, less 3 mis-credited).
+
+*Re-checked on 2026-12-20 with corrected spot-check rules. The run itself credited `R3`, `M1`; no line of the review raises those defects. See "The spot-check corrections" in SUMMARY.md.*
 
 ---
 
@@ -211,7 +213,7 @@ Values as actually sent to Ollama for this run. Blank sampler entries mean the r
 | Self-declared-absent downgrades | `0` |
 | Rows misaligned with ISSUES.md | `0` |
 | Review citations past end of file | `0 of 201` |
-| Precision (checkable Found rows) | `98% (39 of 40)` |
+| Precision (checkable Found rows) | `92% (37 of 40)` |
 | Scorer prompt SHA-256 | `2b79baa02b94` |
 | ISSUES.md SHA-256 | `4b57cc34a7bb` |
 | Branch / commit | `main @ 67ece22` |

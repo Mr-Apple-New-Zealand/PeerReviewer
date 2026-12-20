@@ -136,15 +136,15 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | ID | Status | Target string | In review | Verdict |
 |---|---|---|---|---|
 | C5 | Partial | `SearchUsers` | yes | under-credited? |
-| C7 | Partial | `RecordTransaction` | yes | under-credited? |
-| R3 | Partial | `GenerateJwtToken` | yes | under-credited? |
+| C7 | Partial | `RecordTransaction` | **no** | **UNSUPPORTED** |
+| R3 | Partial | `GenerateJwtToken` | **no** | **UNSUPPORTED** |
 | E7 | Partial | `rate limit` | **no** | **UNSUPPORTED** |
 | N3 | Partial | `SmtpPort` | **no** | **UNSUPPORTED** |
 | D1 | Partial | `HashPasswordSha1` | yes | under-credited? |
 | D3 | Missed | `TableExists` | **no** | - |
 | D4 | Partial | `ExecuteQueryWithParams` | **no** | **UNSUPPORTED** |
 | D5 | Partial | `BuildHtmlTemplate` | yes | under-credited? |
-| D6 | Partial | `SendWelcomeEmailHtml` | yes | under-credited? |
+| D6 | Partial | `SendWelcomeEmailHtml` | **no** | **UNSUPPORTED** |
 | D7 | Partial | `FormatCurrency` | **no** | **UNSUPPORTED** |
 | D8 | Partial | `IsWithinDailyLimit` | **no** | **UNSUPPORTED** |
 | D9 | Missed | `ObfuscateAccount` | **no** | - |
@@ -165,7 +165,7 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | N4 | Partial | `ToUpper` | **no** | **UNSUPPORTED** |
 | M1 | Partial | `TransactionFeeRate` | **no** | **UNSUPPORTED** |
 | M2 | Partial | `1000000` | yes | under-credited? |
-| D2 | Partial | `ValidateToken` | yes | under-credited? |
+| D2 | Partial | `ValidateToken` | **no** | **UNSUPPORTED** |
 | A1 | Partial | `_auditLog` | **no** | **UNSUPPORTED** |
 | A2 | Missed | `Regex` | **no** | - |
 | A5 | Missed | `IsBlank` | **no** | - |
@@ -178,9 +178,11 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 
 No mis-credits detected in the watchlist.
 
-> **12 row(s) rated `Partial` whose target string appears NOWHERE in the review** (E7, N3, D4, D7, D8, CF9, L3, N4, M1, A1, CF7, CF8). A Partial on an unmentioned issue is a Missed; the reported Missed count is correspondingly understated.
+*Spot-check verdicts regenerated on 2026-12-20 with corrected rules; no `Found` row changed.*
 
-> **9 row(s) rated `Partial`/`Missed` whose target string IS present in the review** (C5, C7, R3, D1, D5, D6, L4, M2, D2). The score is left as the scorer rated it; read these rows before trusting the Missed count.
+> **16 row(s) rated `Partial` whose target string appears NOWHERE in the review** (C7, R3, E7, N3, D4, D6, D7, D8, CF9, L3, N4, M1, D2, A1, CF7, CF8). A Partial on an unmentioned issue is a Missed; the reported Missed count is correspondingly understated.
+
+> **5 row(s) rated `Partial`/`Missed` whose target string IS present in the review** (C5, D1, D5, L4, M2). The score is left as the scorer rated it; read these rows before trusting the Missed count.
 
 ---
 

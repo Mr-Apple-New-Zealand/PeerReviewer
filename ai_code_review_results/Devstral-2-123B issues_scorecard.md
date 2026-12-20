@@ -2,6 +2,8 @@
 
 > **Branch:** `main` &nbsp;·&nbsp; **Commit:** `67ece22`
 
+> ⚠ **1 row(s) rated Found name a target that never appears in the review** (N2). Adjusted Found: **31** of 70. See the spot-check below.
+
 Total: 32 Found / 28 Partial / 10 Missed out of 70 issues.
 ## Critical Security Vulnerabilities
 
@@ -137,11 +139,11 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 |---|---|---|---|---|
 | C5 | Partial | `SearchUsers` | yes | under-credited? |
 | C7 | Partial | `RecordTransaction` | **no** | **UNSUPPORTED** |
-| R3 | Missed | `GenerateJwtToken` | yes | under-credited? |
+| R3 | Missed | `GenerateJwtToken` | **no** | - |
 | E7 | Partial | `rate limit` | **no** | **UNSUPPORTED** |
 | N3 | Partial | `SmtpPort` | **no** | **UNSUPPORTED** |
 | D1 | Found | `HashPasswordSha1` | yes | - |
-| D3 | Partial | `TableExists` | yes | under-credited? |
+| D3 | Partial | `TableExists` | **no** | **UNSUPPORTED** |
 | D4 | Found | `ExecuteQueryWithParams` | yes | - |
 | D5 | Partial | `BuildHtmlTemplate` | **no** | **UNSUPPORTED** |
 | D6 | Partial | `SendWelcomeEmailHtml` | **no** | **UNSUPPORTED** |
@@ -161,7 +163,7 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | E5 | Missed | `ex.Message` | yes | under-credited? |
 | RL4 | Found | `SmtpClient` | yes | - |
 | RL5 | Partial | `MailMessage` | **no** | **UNSUPPORTED** |
-| N2 | Found | `Rows[0]` | yes | - |
+| N2 | Found | `Rows[0]` | **no** | **MIS-CREDIT** |
 | N4 | Partial | `ToUpper` | **no** | **UNSUPPORTED** |
 | M1 | Found | `TransactionFeeRate` | yes | - |
 | M2 | Partial | `1000000` | **no** | **UNSUPPORTED** |
@@ -176,11 +178,13 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | CF7 | Missed | `DebugType` | **no** | - |
 | CF8 | Partial | `Newtonsoft` | **no** | **UNSUPPORTED** |
 
-No mis-credits detected in the watchlist.
+**Adjusted Found: 31 of 70** (32 reported, less 1 mis-credited).
 
-> **13 row(s) rated `Partial` whose target string appears NOWHERE in the review** (C7, E7, N3, D5, D6, D8, D9, D10, CF9, RL5, N4, M2, CF8). A Partial on an unmentioned issue is a Missed; the reported Missed count is correspondingly understated.
+*Re-checked on 2026-12-20 with corrected spot-check rules. The run itself credited `N2`; no line of the review raises that defect. See "The spot-check corrections" in SUMMARY.md.*
 
-> **7 row(s) rated `Partial`/`Missed` whose target string IS present in the review** (C5, R3, D3, L4, E1, E5, A1). The score is left as the scorer rated it; read these rows before trusting the Missed count.
+> **14 row(s) rated `Partial` whose target string appears NOWHERE in the review** (C7, E7, N3, D3, D5, D6, D8, D9, D10, CF9, RL5, N4, M2, CF8). A Partial on an unmentioned issue is a Missed; the reported Missed count is correspondingly understated.
+
+> **5 row(s) rated `Partial`/`Missed` whose target string IS present in the review** (C5, L4, E1, E5, A1). The score is left as the scorer rated it; read these rows before trusting the Missed count.
 
 ---
 
@@ -213,7 +217,7 @@ Values as actually sent to Ollama for this run. Blank sampler entries mean the r
 | Self-declared-absent downgrades | `0` |
 | Rows misaligned with ISSUES.md | `0` |
 | Review citations past end of file | `0 of 63` |
-| Precision (checkable Found rows) | `100% (18 of 18)` |
+| Precision (checkable Found rows) | `94% (17 of 18)` |
 | Scorer prompt SHA-256 | `2b79baa02b94` |
 | ISSUES.md SHA-256 | `4b57cc34a7bb` |
 | Branch / commit | `main @ 67ece22` |

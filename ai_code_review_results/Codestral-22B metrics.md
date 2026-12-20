@@ -6,7 +6,9 @@
 ## Score
 Total: 23 Found / 46 Partial / 1 Missed out of 70 issues (32.9% Found)
 
-> **⚠ Spot-check: 1 row(s) rated Found (D6) name a target absent from the review. Adjusted: 22 Found (31.4%).**
+> **⚠ Spot-check: 3 row(s) rated Found (D6, L3, D2) name a target absent from the review. Adjusted: 20 Found (28.6%).**
+>
+> *Re-checked on 2026-12-20 with corrected spot-check rules. The run itself credited `L3`, `D2`; no line of the review raises those defects. See "The spot-check corrections" in SUMMARY.md.*
 
 Scorer grounding: enforce mode, 1 row(s) downgraded for unsupported evidence (A5)
 

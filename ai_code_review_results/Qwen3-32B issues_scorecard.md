@@ -4,7 +4,7 @@
 
 > ⚠ **2 row(s) do not line up with ISSUES.md** (RL2, A6). The scorer dropped or renumbered rows, so these IDs were scored against a different issue -- their ratings, Notes and spot-check verdicts are void and the totals below are unreliable.
 
-> ⚠ **4 row(s) rated Found name a target that never appears in the review** (D6, D9, D11, CF8). Adjusted Found: **25** of 70. See the spot-check below.
+> ⚠ **5 row(s) rated Found name a target that never appears in the review** (D6, D9, D11, N2, CF8). Adjusted Found: **24** of 70. See the spot-check below.
 
 Total: 29 Found / 11 Partial / 30 Missed out of 70 issues.
 ## Critical Security Vulnerabilities
@@ -145,7 +145,7 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | E7 | Missed | `rate limit` | **no** | - |
 | N3 | Missed | `SmtpPort` | **no** | - |
 | D1 | Missed | `HashPasswordSha1` | **no** | - |
-| D3 | Missed | `TableExists` | yes | under-credited? |
+| D3 | Missed | `TableExists` | **no** | - |
 | D4 | Found | `ExecuteQueryWithParams` | yes | - |
 | D5 | Missed | `BuildHtmlTemplate` | **no** | - |
 | D6 | Found | `SendWelcomeEmailHtml` | **no** | **MIS-CREDIT** |
@@ -165,7 +165,7 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | E5 | Found | `ex.Message` | yes | - |
 | RL4 | Found | `SmtpClient` | yes | - |
 | RL5 | Missed | `MailMessage` | **no** | - |
-| N2 | Found | `Rows[0]` | yes | - |
+| N2 | Found | `Rows[0]` | **no** | **MIS-CREDIT** |
 | N4 | Missed | `ToUpper` | **no** | - |
 | M1 | Found | `TransactionFeeRate` | yes | - |
 | M2 | Partial | `1000000` | **no** | **UNSUPPORTED** |
@@ -180,11 +180,13 @@ Fixed list of rows whose target is an unambiguous string. If the string appears 
 | CF7 | Missed | `DebugType` | **no** | - |
 | CF8 | Found | `Newtonsoft` | **no** | **MIS-CREDIT** |
 
-**Adjusted Found: 25 of 70** (29 reported, less 4 mis-credited).
+**Adjusted Found: 24 of 70** (29 reported, less 5 mis-credited).
+
+*Re-checked on 2026-12-20 with corrected spot-check rules. The run itself credited `N2`; no line of the review raises that defect. See "The spot-check corrections" in SUMMARY.md.*
 
 > **2 row(s) rated `Partial` whose target string appears NOWHERE in the review** (C7, M2). A Partial on an unmentioned issue is a Missed; the reported Missed count is correspondingly understated.
 
-> **6 row(s) rated `Partial`/`Missed` whose target string IS present in the review** (C5, D3, UT, L4, E1, A1). The score is left as the scorer rated it; read these rows before trusting the Missed count.
+> **5 row(s) rated `Partial`/`Missed` whose target string IS present in the review** (C5, UT, L4, E1, A1). The score is left as the scorer rated it; read these rows before trusting the Missed count.
 
 ---
 
@@ -217,7 +219,7 @@ Values as actually sent to Ollama for this run. Blank sampler entries mean the r
 | Self-declared-absent downgrades | `0` |
 | Rows misaligned with ISSUES.md | `2` |
 | Review citations past end of file | `0 of 44` |
-| Precision (checkable Found rows) | `78% (14 of 18)` |
+| Precision (checkable Found rows) | `72% (13 of 18)` |
 | Scorer prompt SHA-256 | `2b79baa02b94` |
 | ISSUES.md SHA-256 | `4b57cc34a7bb` |
 | Branch / commit | `main @ 67ece22` |

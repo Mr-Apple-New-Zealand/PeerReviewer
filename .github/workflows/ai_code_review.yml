@@ -157,6 +157,30 @@ jobs:
           fetch-depth: 0
 
       # -----------------------------------------------------------------------
+      # Every score this workflow reports passes through scorecard_tools.py, and
+      # ten of its spot-check rules were found to be wrong only by reading sheets
+      # by hand. Run its unit tests before any model is called, so a regression
+      # stops the job in seconds instead of mis-scoring a finished run.
+      #
+      # A failing test fails the job. A runner with no pytest and no way to
+      # install one only warns: that says nothing about the code.
+      # -----------------------------------------------------------------------
+      - name: Unit-test scorecard_tools.py
+        run: |
+          PY=python3
+          if ! "$PY" -m pytest --version >/dev/null 2>&1; then
+            VENV="${RUNNER_TEMP:-/tmp}/scorecard-tests-venv"
+            if python3 -m venv "$VENV" >/dev/null 2>&1 \
+               && "$VENV/bin/python" -m pip install --quiet pytest >/dev/null 2>&1; then
+              PY="$VENV/bin/python"
+            else
+              echo "::warning::pytest is not available on this runner and could not be installed; scorecard_tools.py unit tests were SKIPPED."
+              exit 0
+            fi
+          fi
+          "$PY" -m pytest tests/test_scorecard_tools.py -q -p no:cacheprovider
+
+      # -----------------------------------------------------------------------
       # Collect every tracked source file on the branch into a single document
       # so the model reviews the full codebase, not just what changed.
       # -----------------------------------------------------------------------

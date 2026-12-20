@@ -94,6 +94,25 @@ def _a5_duplicates_bcl(text: str) -> bool:
     return "IsNullOrWhiteSpace" not in text
 
 
+def _d8_limit_unenforced(text: str) -> bool:
+    """D8: is IsWithinDailyLimit still defined but never called?
+
+    Two valid fixes: call it from Transfer, or delete it. The old marker matched
+    the name anywhere, so it recognised only the deletion and read the better
+    fix - actually enforcing the limit - as no fix. Checked across the whole
+    tree, because a patcher may make the method public and call it from a
+    controller. Comments are stripped so a commented-out call does not count.
+    """
+    code = re.sub(r"//[^\n]*|/\*.*?\*/", "", text, flags=re.S)
+    uses = list(re.finditer(r"\bIsWithinDailyLimit\s*\(", code))
+    if not uses:
+        return False                      # method gone entirely
+    # A declaration is preceded by its return type; anything else is a call.
+    calls = [m for m in uses
+             if not re.search(r"\b(bool|Task<bool>|ValueTask<bool>)\s+$", code[:m.start()])]
+    return not calls
+
+
 def _cf7_unconditional_symbols(text: str) -> bool:
     """CF7: are debug symbols emitted in RELEASE builds?
 
@@ -182,7 +201,7 @@ CHECKS: dict[str, tuple] = {
     "D5":  ("Services/EmailService.cs", r"BuildHtmlTemplate", PRESENT, "unreachable template builder"),
     "D6":  ("Services/EmailService.cs", r"SendWelcomeEmailHtml", PRESENT, "uncalled public method"),
     "D7":  ("Services/TransactionService.cs", r"FormatCurrency", PRESENT, "uncalled helper"),
-    "D8":  ("Services/TransactionService.cs", r"IsWithinDailyLimit", PRESENT, "daily limit never enforced"),
+    "D8":  ("", _d8_limit_unenforced, CUSTOM, "daily limit never enforced"),
     "D9":  ("Helpers/StringHelper.cs", r"ObfuscateAccount", PRESENT, "superseded helper retained"),
     "D10": ("Helpers/StringHelper.cs", r"ToTitleCase", PRESENT, "experimental helper retained"),
     "D11": ("Helpers/StringHelper.cs", r"JoinWithSeparatorFixed", PRESENT, "duplicate implementation retained"),

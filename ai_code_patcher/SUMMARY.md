@@ -1,6 +1,6 @@
 # AI Code Patcher Benchmark — Results Summary
 
-Twenty-five models were asked to *fix* the 70 seeded defects in `SampleBankingApp/`, rather than
+Twenty-seven models were asked to *fix* the 70 seeded defects in `SampleBankingApp/`, rather than
 find them. Each received the same source listing and the same issue list, and returned
 rewritten files. Every patch was then measured three ways: a peer review scored against
 `ISSUES.md`, a direct inspection of the patched source, and a compiler.
@@ -13,32 +13,45 @@ The companion documents are [../ai_code_review_results/SUMMARY.md](../ai_code_re
 
 ## Executive Summary
 
-**Eleven of twenty-five produced code that compiles.** That is the finding. Fourteen models
+**Thirteen of twenty-seven produced code that compiles.** That is the finding. Fourteen models
 returned patches that a C# compiler rejects — inventing methods that do not exist, deleting a
 class while still referencing it, dropping a `using` directive, or in one case emitting a
 project file that is not valid XML. A patch that does not build is not a patch, however many
 defects it appears to remove.
 
-**The two 27B local models are the recommendation: `Qwen3.8-27B` and `Qwen3.6-27B`.** Both
-cleared all 41 mechanical markers, both compile, and both run on hardware you already have.
-Nothing hosted beat them on ground truth.
+**Seven models cleared all 41 mechanical markers with a tree that builds:** `Qwen3.8-27B`,
+`Qwen3.6-27B`, `claude-opus-5`, `kimi-k3.1-pro`, `kimi-k3`, `glm-5.4` and `glm-5.3`. An earlier
+version of this summary put only the two Qwen models there. The other five had each been marked
+down on `D8` by a marker that was wrong — see *The `D8` correction*.
 
-**`claude-opus-5`, `kimi-k3.1-pro`, `kimi-k3`, `glm-5.3` and `MiniMax-M3` are next, at 40 of 41
-with clean builds.** Opus was the only model to solve two of the hardest defects by *adding* files — an
-`AuditLogService` and a `LoginAttemptTracker` — rather than patching around them. The first
-four leave only `D8`, an unenforced daily transaction limit. `MiniMax-M3` clears `D8` and
-leaves `L5` instead — the missing self-transfer guard, and the only marker in the field that no
-other serious patcher missed.
+**The two 27B local models are still the recommendation: `Qwen3.8-27B` and `Qwen3.6-27B`.**
+They match the best hosted result and run on hardware you already have. Nothing hosted beat
+them on ground truth; five hosted models equal them.
 
-**`glm-5.3` will not run at this benchmark's defaults**, which is a finding in its own right —
-see below. Once configured it is the best of the hosted models bar Opus, and a clear
-improvement on `glm-5.2`.
+**`claude-opus-5` is the hosted model that does something the others do not.** It was the only
+model to solve two of the hardest defects by *adding* files — an `AuditLogService` and a
+`LoginAttemptTracker` — rather than patching around them.
 
-**`inkling-2-small` is the fast one.** It cleared 39 of 41 markers and compiles, in **43
+**`MiniMax-M3`, `Muse-Glimmer-1.5-30B` and `inkling-2-small` are next, at 40 of 41 with clean
+builds.** M3 leaves `L5` — the missing self-transfer guard, and the only marker in the field
+that no other serious patcher missed. The other two leave `R3`, the overly long
+`GenerateJwtToken`.
+
+**`glm-5.4` undoes the `glm-5.3` regression.** `glm-5.3` will not run at this benchmark's
+defaults, which is a finding in its own right — see below. `glm-5.4` clears the same 41 markers
+at the default reasoning setting, on a quarter fewer tokens, in 2m 56s. Both need a raised
+output cap.
+
+**`inkling-2-small` is the fast one.** It cleared 40 of 41 markers and compiles, in **43
 seconds** — three times quicker than `glm-5.2`, the next-fastest patch that builds, and eleven
-times quicker than `Muse-Glimmer-30B` for the same marker count. It needed no special settings.
+times quicker than `Muse-Glimmer-30B`, which clears one fewer. It needed no special settings.
 
-**`hy4` is the near miss.** It cleared 39 of 41 markers in 41 seconds, faster than anything
+**`Muse-Glimmer-1.5-30B` edges its predecessor, but only when told to think.** At
+`think: high` it clears 40 of 41 markers and compiles, one more than `Muse-Glimmer-30B` on fewer
+tokens. At `think: low` it clears the same 40 and the tree does not build. Left at the
+default it reasons at its maximum, which was not attempted.
+
+**`hy4` is the near miss.** It cleared 40 of 41 markers in 41 seconds, faster than anything
 that fixed more than a handful of defects — and its tree fails to build on one missing `using`
 directive. Like `glm-5.3`, it returns nothing at the defaults.
 
@@ -50,7 +63,7 @@ made, several of which describe *re-introducing* the vulnerability.
 
 **Do not rank on the peer review alone.** It disagrees with ground truth often enough to
 mislead. `Qwen3-32B` scores 95% on the review delta and fixes 36 of 41 markers with three
-compiler errors; `claude-sonnet-5` scores 36% and fixes 37 with one. The review delta is
+compiler errors; `claude-sonnet-5` scores 36% and fixes 38 with one. The review delta is
 useful as corroboration and unreliable as a ranking.
 
 ---
@@ -63,7 +76,8 @@ Each model is measured three ways. Only two of them are trustworthy on their own
 has an unambiguous textual marker. No model is involved, so it is unaffected by review recall
 or scorer behaviour. It proves the *shape* of a bug is gone, not that the replacement works.
 The 41 markers cover 40 distinct defects: `A6` and `RL2` both test `GetOpenConnection`, which
-`ISSUES.md` itself records twice under different categories.
+`ISSUES.md` itself records twice under different categories. Every figure here was re-computed
+on 2026-12-20 from the archived patched trees, after the `D8` marker was corrected.
 
 **Build** — the patched tree is compiled and compared against the pristine one, so only newly
 introduced errors count. `n × CS` means C# compiler errors. `MSB4025` means the project file
@@ -79,35 +93,38 @@ count: the baseline ceiling ranged from 51 to 64 across runs, so an unadjusted 3
 
 ## Full ranking
 
-Ordered by whether the patch builds, then by mechanical coverage.
+Ordered by whether the patch builds, then by mechanical coverage. Rows with the same build
+verdict and marker count are tied; their order within a tie is not a ranking.
 
 | # | Patcher | Mech | Build | Resolved | Ratio | Tokens | Time |
 |---|---|---|---|---|---|---|---|
 | 1 | **Qwen3.8-27B** | **41/41** | **compiles** | 58/62 | 94% | 17,064 | 12m 9s |
 | 2 | **Qwen3.6-27B** | **41/41** | **compiles** | 56/62 | 90% | 21,615 | 9m 52s |
-| 3 | **claude-opus-5** | 40/41 | **compiles** | 55/56 | 98% † | 42,406 | 6m 17s |
-| 4 | **kimi-k3.1-pro** | 40/41 | **compiles** | 60/61 | 98% | 57,789 | 10m 35s § |
-| 5 | **kimi-k3** | 40/41 | **compiles** | 54/61 | 89% | 38,927 | 6m 33s |
-| 6 | **glm-5.3** | 40/41 | **compiles** | 52/62 | 84% | 63,652 | 4m 35s ◊ |
-| 7 | **MiniMax-M3** | 40/41 | **compiles** | 31/61 | n/c ‡ | 41,834 | 5m 30s |
-| 8 | **Muse-Glimmer-30B** | 39/41 | **compiles** | 61/61 | 100% | 18,637 | 8m 0s |
-| 9 | **glm-5.2** | 39/41 | **compiles** | 47/53 | 89% | 19,922 | 2m 16s |
-| 10 | **inkling-2-small** | 39/41 | **compiles** | 51/65 | n/c ※ | 36,859 | 43s |
-| 11 | **Gemma-4-31B** | 37/41 | **compiles** | 47/64 | n/c ‡ | 7,245 | 4m 16s |
-| 12 | hy4 | 39/41 | 1 × CS | 38/62 | 61% | 8,419 | 41s ‖ |
-| 13 | MiniMax-M2.7 | 39/41 | 3 × CS | 37/61 | 61% | 9,427 | 10m 57s |
-| 14 | claude-sonnet-5 | 37/41 | 1 × CS | 20/56 | 36% | 55,820 | 7m 7s |
-| 15 | Codestral-22B | 37/41 | 1 × CS | 28/51 | 55% | 8,270 | 3m 44s |
-| 16 | Qwen3.5-122B | 37/41 | 2 × CS | 31/62 | 50% | 10,902 | 2m 30s |
-| 17 | Qwen3-32B | 36/41 | 3 × CS | 58/61 | 95% | 6,543 | 4m 6s |
-| 18 | gpt-oss-120B | 32/41 | 1 × CS | 45/61 | 74% | 7,301 | 1m 25s |
-| 19 | Qwen3-Coder-30B | 31/41 | **MSB4025** | 34/58 | 59% | 7,134 | 58s |
-| 20 | Devstral-2-123B | 31/41 | 1 × CS | 36/53 | 68% | 5,875 | 16m 16s |
-| 21 | Qwen3.5-4B | 30/41 | 10 × CS | 24/62 | 39% | 8,924 | 1m 4s |
-| 22 | Qwen3-Coder-Next | 29/41 | NU1902 ¶ | 20/61 | 33% | 7,837 | 1m 17s |
-| 23 | Qwen3.5-9B | 26/41 | 4 × CS | 34/62 | 55% | 9,161 | 1m 31s |
-| 24 | Qwen3.5-2B | 9/41 | 5 × CS | 10/62 | 16% | 6,286 | 28s |
-| 25 | Qwen3.5-0.8B | 0/41 | no patch | — | — | 1,203 | 4s |
+| 3 | **claude-opus-5** | **41/41** | **compiles** | 55/56 | 98% † | 42,406 | 6m 17s |
+| 4 | **kimi-k3.1-pro** | **41/41** | **compiles** | 60/61 | 98% | 57,789 | 10m 35s § |
+| 5 | **kimi-k3** | **41/41** | **compiles** | 54/61 | 89% | 38,927 | 6m 33s |
+| 6 | **glm-5.4** | **41/41** | **compiles** | 52/62 | 84% | 46,436 | 2m 56s △ |
+| 7 | **glm-5.3** | **41/41** | **compiles** | 52/62 | 84% | 63,652 | 4m 35s ◊ |
+| 8 | **MiniMax-M3** | 40/41 | **compiles** | 31/61 | n/c ‡ | 41,834 | 5m 30s |
+| 9 | **Muse-Glimmer-1.5-30B** | 40/41 | **compiles** | 46/54 | 85% | 14,707 | 6m 12s ♦ |
+| 10 | **inkling-2-small** | 40/41 | **compiles** | 51/65 | n/c ※ | 36,859 | 43s |
+| 11 | **Muse-Glimmer-30B** | 39/41 | **compiles** | 61/61 | 100% | 18,637 | 8m 0s |
+| 12 | **glm-5.2** | 39/41 | **compiles** | 47/53 | 89% | 19,922 | 2m 16s |
+| 13 | **Gemma-4-31B** | 37/41 | **compiles** | 47/64 | n/c ‡ | 7,245 | 4m 16s |
+| 14 | hy4 | 40/41 | 1 × CS | 38/62 | 61% | 8,419 | 41s ‖ |
+| 15 | MiniMax-M2.7 | 39/41 | 3 × CS | 37/61 | 61% | 9,427 | 10m 57s |
+| 16 | claude-sonnet-5 | 38/41 | 1 × CS | 20/56 | 36% | 55,820 | 7m 7s |
+| 17 | Codestral-22B | 37/41 | 1 × CS | 28/51 | 55% | 8,270 | 3m 44s |
+| 18 | Qwen3.5-122B | 37/41 | 2 × CS | 31/62 | 50% | 10,902 | 2m 30s |
+| 19 | Qwen3-32B | 36/41 | 3 × CS | 58/61 | 95% | 6,543 | 4m 6s |
+| 20 | gpt-oss-120B | 32/41 | 1 × CS | 45/61 | 74% | 7,301 | 1m 25s |
+| 21 | Qwen3-Coder-30B | 31/41 | **MSB4025** | 34/58 | 59% | 7,134 | 58s |
+| 22 | Devstral-2-123B | 31/41 | 1 × CS | 36/53 | 68% | 5,875 | 16m 16s |
+| 23 | Qwen3.5-4B | 30/41 | 10 × CS | 24/62 | 39% | 8,924 | 1m 4s |
+| 24 | Qwen3-Coder-Next | 29/41 | NU1902 ¶ | 20/61 | 33% | 7,837 | 1m 17s |
+| 25 | Qwen3.5-9B | 26/41 | 4 × CS | 34/62 | 55% | 9,161 | 1m 31s |
+| 26 | Qwen3.5-2B | 9/41 | 5 × CS | 10/62 | 16% | 6,286 | 28s |
+| 27 | Qwen3.5-0.8B | 0/41 | no patch | — | — | 1,203 | 4s |
 
 † Its patched tree was large enough to truncate the reviewer's input, so 98% is an upper bound.
 ‡ Reviewed by Muse-Glimmer, not Gemma — the figure is not comparable (see Limitations). Applies
@@ -116,6 +133,8 @@ to `Gemma-4-31B`, which cannot review its own patch, and to `MiniMax-M3`.
 advisory it never touched.
 ◊ Required `think: false` and `num_predict: 128000`; it will not run at this benchmark's
 defaults. See *The glm-5.2 → 5.3 regression*.
+△ Ran with `think` unset and `num_predict: 128000`. Its 46,436 tokens would not have fitted the
+default 40,000. See *glm-5.4*.
 § Required `num_predict: 64000`; at the default 40,000 the patch is cut off after 7 of 13
 files. See *kimi-k3.1-pro*.
 ‖ Required `think: false`; at the defaults it spends the whole 40,000-token budget on reasoning
@@ -123,16 +142,51 @@ and returns no patch. See *hy4*.
 ※ The post-patch scorecard was cut off: the pinned scorer stopped on its 24,000-token cap, where
 it normally needs about 4,100, so the post-patch counts — and Resolved with them — are not
 reliable. Its mechanical and build results do not involve the scorer. See *inkling-2-small*.
+♦ Required `think: high`, with `num_predict: 100000` and a 131,072 context. At `think: low` the
+patch clears the same 40 markers and does not compile. See *Muse-Glimmer-1.5-30B*.
 
 ---
 
 ## Model notes
 
+### The `D8` correction
+
+`D8` is the daily transaction limit: `IsWithinDailyLimit` is defined in `TransactionService`
+and never called. There are two valid fixes — call it from `Transfer`, or delete it.
+
+Until 2026-12-20 the marker flagged `D8` whenever the method's name appeared in the file, so it
+recognised only the deletion. A patch that did the better thing, and enforced the limit, was
+recorded as leaving the defect in place. The marker now passes when the method is either gone
+or called from somewhere other than its own declaration, anywhere in the tree.
+
+Every archived patched tree was re-checked with the corrected marker. Nothing but `D8` moved,
+and eight models gained it:
+
+| Model | Was | Now | Still present |
+|---|---|---|---|
+| `claude-opus-5` | 40/41 | **41/41** | none |
+| `kimi-k3.1-pro` | 40/41 | **41/41** | none |
+| `kimi-k3` | 40/41 | **41/41** | none |
+| `glm-5.3` | 40/41 | **41/41** | none |
+| `Muse-Glimmer-1.5-30B` | 39/41 | 40/41 | `R3` |
+| `inkling-2-small` | 39/41 | 40/41 | `R3` |
+| `hy4` | 39/41 | 40/41 | `R3` |
+| `claude-sonnet-5` | 37/41 | 38/41 | `A6`, `R3`, `RL2` |
+
+All eight patches contain `if (!IsWithinDailyLimit(fromUserId))` inside `Transfer`. The five
+that still fail `D8` — `Devstral-2-123B`, `gpt-oss-120B`, `Qwen3.5-9B`, `Qwen3.5-4B` and
+`Qwen3.5-2B` — define the method and never call it, so the marker is right about them. No build
+verdict changed, because the build check never involved the marker.
+
+Two conclusions in earlier versions of this summary were artefacts of the marker and have been
+withdrawn: that only the two Qwen 27B models cleared every marker, and that `D8` was one of the
+defects the field found hardest.
+
 ### The two 27B leaders
 
-`Qwen3.8-27B` and `Qwen3.6-27B` are the only models to clear all 41 markers with a tree that
-builds. They spend the most effort of any local model — 17,000 and 21,600 output tokens over
-roughly ten minutes — and it shows in the completeness.
+`Qwen3.8-27B` and `Qwen3.6-27B` are the only *local* models to clear all 41 markers with a tree
+that builds. They spend the most effort of any local model — 17,000 and 21,600 output tokens
+over roughly ten minutes — and it shows in the completeness.
 
 One caveat on Qwen3.8-27B. It does not reproduce its own patch: five runs produced 36,091
 bytes and one produced 37,687, and the build verdict flipped from failing to passing between
@@ -141,15 +195,14 @@ run, days apart, and is the more predictable of the two.
 
 ### MiniMax-M3 — 40/41, and the only model to miss `L5`
 
-M3 rewrote 13 files, compiles clean, and clears 40 of the 41 markers including all five of the
-defects the field found hardest — `CF9`, `R3`, `E7`, `A6`/`RL2` and `D8`. It is the only patcher
+M3 rewrote 13 files, compiles clean, and clears 40 of the 41 markers including all four of the
+defects the field found hardest — `CF9`, `R3`, `E7` and `A6`/`RL2`. It is the only patcher
 above `Qwen3.5-2B` to leave `L5`, the missing self-transfer guard in `Transfer`. Every other
-model in the top seven fixed `L5`; the four that also cleared 40 of 41 — `claude-opus-5`,
-`kimi-k3.1-pro`, `kimi-k3` and `glm-5.3` — left `D8` instead. Adding a `fromUserId == toUserId` check is a
+model in the top thirteen fixed `L5`. Adding a `fromUserId == toUserId` check is a
 one-line fix, so this reads as an oversight rather than a capability limit.
 
-At 41,834 output tokens in 5m 30s it is the fifth-heaviest patch in the sweep, behind
-`glm-5.3`, `kimi-k3.1-pro`, `claude-sonnet-5` and `claude-opus-5`, and it finished naturally against a 64,000
+At 41,834 output tokens in 5m 30s it is the sixth-heaviest patch in the sweep, behind
+`glm-5.3`, `kimi-k3.1-pro`, `claude-sonnet-5`, `glm-5.4` and `claude-opus-5`, and it finished naturally against a 64,000
 ceiling — no truncation, and 22,000 tokens of headroom.
 
 **Its Resolved figure is not comparable.** This run was peer-reviewed by `Muse-Glimmer-30B`
@@ -172,15 +225,15 @@ the sweep, which is what pushed the reviewer past its input budget.
 
 `claude-sonnet-5` emitted 55,820 output tokens, the most of any model — it would have been
 silently truncated under the original 40,000-token ceiling. Its patch is sound on markers
-(37/41) and fails on a single missing `using System.Net.Mail;`.
+(38/41) and fails on a single missing `using System.Net.Mail;`.
 
 `kimi-k3` and `glm-5.2` both build cleanly with high coverage, and glm-5.2, at 2m 16s, is the
-fastest of the eleven that compile after `inkling-2-small`.
+fastest of the thirteen that compile after `inkling-2-small`.
 
 ### kimi-k3.1-pro — the same patch as kimi-k3, for half as much again
 
-`kimi-k3.1-pro` rewrote the same 13 files as `kimi-k3`, compiles clean, and clears the same 40
-of 41 markers with the same single miss, `D8`. On ground truth the two are indistinguishable.
+`kimi-k3.1-pro` rewrote the same 13 files as `kimi-k3`, compiles clean, and clears the same 41
+of 41 markers. On ground truth the two are indistinguishable.
 
 Its Resolved figure is higher — 60/61 against 54/61 — and that gap should not be read as an
 improvement. Both runs started from 61 detectable defects under the same pinned reviewer; the
@@ -200,20 +253,20 @@ fragment scored 24 resolved with three compiler errors, all in `UserService.cs` 
 `TransactionService.cs`: the model had changed `DatabaseHelper`'s method signatures and was
 cut off before reaching the callers. At 64,000 it finished naturally, at 90% of the ceiling.
 
-### hy4 — 39 of 41 in 41 seconds, and one missing `using`
+### hy4 — 40 of 41 in 41 seconds, and one missing `using`
 
 `hy4` rewrote 13 files in 40.8 seconds on 8,419 output tokens. Only `Qwen3.5-2B` and
-`Qwen3.5-0.8B` were quicker, and they fixed 9 markers and none. It cleared 39 of 41, leaving
-`R3` — `GenerateJwtToken` is still one long method — and `D8`, the unenforced daily limit. Both
-are among the five defects the field found hardest.
+`Qwen3.5-0.8B` were quicker, and they fixed 9 markers and none. It cleared 40 of 41, leaving
+only `R3` — `GenerateJwtToken` is still one long method — which is the defect the field found
+hardest.
 
 **It does not compile.** `TransactionService.cs` line 143 catches `SmtpException`, and the file
 has no `using System.Net.Mail;` — one `CS0246`, the only new error the compiler reported. It is
 the same one-line failure as `claude-sonnet-5`, and it puts a patch that would otherwise sit
-beside `Muse-Glimmer-30B`, `glm-5.2` and `inkling-2-small` below the line.
+beside `MiniMax-M3`, `Muse-Glimmer-1.5-30B` and `inkling-2-small` below the line.
 
 Its Resolved figure is 38 of 62, or 61%: Gemma could name 62 defects before the patch and 24
-after. That is level with `MiniMax-M2.7`, which also cleared 39 markers and also failed to
+after. That is level with `MiniMax-M2.7`, which cleared 39 markers and also failed to
 build.
 
 **It will not run at the defaults.** The first attempt, with `think` unset and
@@ -222,16 +275,62 @@ no file blocks at all. With `think: false` it finished naturally on 8,419 tokens
 the default cap. The recorded run also raised `num_predict` to 100,000, which turned out not to
 be needed.
 
-### inkling-2-small — 39 of 41 in 43 seconds, and it builds
+### Muse-Glimmer-1.5-30B — one marker ahead of 1.0, if it is given room to reason
+
+Two runs, identical except for the reasoning level:
+
+| | `Muse-Glimmer-30B` (`think` unset) | 1.5 at `think: low` | 1.5 at `think: high` |
+|---|---|---|---|
+| Markers | 39/41 | 40/41 | 40/41 |
+| Still present | `E7`, `CF9` | `CF9` | `R3` |
+| Build | compiles | 1 × CS | **compiles** |
+| Resolved | 61/61 | 54/54 | 46/54 |
+| Output tokens | 18,637 | 7,400 | 14,707 |
+| Reasoning returned | not recorded | 1,823 chars | 31,475 chars |
+| Time | 8m 0s | 3m 21s | 6m 12s |
+
+The entry in the table is the `high` run. It rewrote 13 files, finished naturally at 14,707
+tokens against a 100,000 cap, and builds with no new errors. On the two measures that involve
+no reviewer it edges `Muse-Glimmer-30B` — 40 markers against 39, and a clean build — on a fifth
+fewer tokens. It fixes different things: it is the only one of the three runs to create
+`appsettings.Production.json` (`CF9`) and it adds the rate limiting 1.0 left out (`E7`), but it
+leaves `GenerateJwtToken` as one long method (`R3`), which 1.0 does not.
+
+**At `think: low` the same model writes a patch that does not build.** `TransactionService.cs`
+line 54 uses `SmtpException` with no `using System.Net.Mail;` — one `CS0103`, and the same
+one-line slip that sank `hy4` and `claude-sonnet-5`. The `high` run does not make it. That is
+two runs, so it shows that the reasoning level can decide the build, not how often it does.
+
+Its Resolved figure is lower than its predecessor's — 46 of 54 against 61 of 61 — because Gemma
+could still name 8 defects after the `high` patch and none after the other two. The 15-point
+gap is larger than the 7 points repeat runs produce, but the two models were measured against
+different baselines (54 and 61 detectable), and the `low` run scored a perfect 54 of 54 on a
+tree that does not compile. Read the markers and the build.
+
+**Set `think` deliberately; blank is not off.** Ollama's renderer for this model turns
+`think` into a number in the system prompt — 8 for `low`, 32 for `medium`, 256 for `high` — and
+uses 512, the maximum, when the field is blank. That mapping was read from Ollama's source. A
+blank patch run was not attempted, so it is not known whether maximum reasoning patches better
+than `high`. Blank does not empty the output the way it did for `glm-5.3`, `kimi-k3.1-pro` and
+`hy4`: this model's review and scorer runs both completed at blank, the review on 29,840 of
+40,000 tokens. Set the level through the workflow's `patch_think`, not `patch_reasoning`: the
+second writes the word "high" into the system prompt, which suppresses the number the model
+expects.
+
+Two operating notes. It needs Ollama v0.40.25-rc0 or later, the first build with a renderer for
+1.5, and `RENDERER glimmer-1.5` / `PARSER glimmer` set explicitly in the Modelfile. And its
+memory footprint has not been measured, so it is not in the laptop table below; whether it
+fits in 20GB as `Muse-Glimmer-30B` does is not known.
+
+### inkling-2-small — 40 of 41 in 43 seconds, and it builds
 
 `inkling-2-small` rewrote 13 files in 43.1 seconds on 36,859 output tokens and compiles clean,
-with no new errors. It cleared 39 of 41 markers, leaving the same two as `hy4`: `R3`,
-`GenerateJwtToken` still one long method, and `D8`, the unenforced daily limit. Of the eleven
-patches that build it is by some distance the quickest — `glm-5.2` took 2m 16s and
-`Muse-Glimmer-30B`, the other 39-marker local patch, 8 minutes.
+with no new errors. It cleared 40 of 41 markers, leaving the same one as `hy4`: `R3`,
+`GenerateJwtToken` still one long method. Of the thirteen patches that build it is by some
+distance the quickest — `glm-5.2` took 2m 16s and `glm-5.4` 2m 56s.
 
-It is not a short patch produced quickly. At 36,859 tokens it is the heaviest of the 39-marker
-patches, and it arrived at 855 tokens a second. It ran with `think` unset, which leaves
+It is not a short patch produced quickly. It runs to 36,859 tokens, and it arrived at 855
+tokens a second. It ran with `think` unset, which leaves
 reasoning to the model, and finished naturally. It was given a 100,000-token cap; 36,859 would have fitted
 the default 40,000, at 92% of it.
 
@@ -244,7 +343,7 @@ raw output was not kept to tell. Re-scoring the archived review would settle it.
 
 ### The glm-5.2 → 5.3 regression
 
-`glm-5.3` writes a better patch than `glm-5.2` — 40 of 41 markers against 39, both compiling —
+`glm-5.3` writes a better patch than `glm-5.2` — 41 of 41 markers against 39, both compiling —
 and it took four attempts to get a valid measurement out of it. Every failure was a
 configuration trap that `glm-5.2` did not have:
 
@@ -252,16 +351,16 @@ configuration trap that `glm-5.2` did not have:
 |---|---|---|---|
 | 40,000 | 40,000 | `length` | thinking on by default; no file blocks at all |
 | 64,000 | — | — | input starved by the harness's own budget arithmetic |
-| 64,000 | 64,000 | `length` | 10 of 14 files; scored 37/41 on a truncated patch |
-| **128,000** | **63,652** | `stop` | **12 of 14 files, 40/41, compiles** |
+| 64,000 | 64,000 | `length` | 10 of 14 files; scored 38/41 on a truncated patch |
+| **128,000** | **63,652** | `stop` | **12 of 14 files, 41/41, compiles** |
 
 Two settings are mandatory and neither is the default. **`think: false`** — 5.3 has reasoning
 on by default and spends the entire output budget on it, returning nothing in the answer
 field. **`num_predict: 128000`** — it emits ~63,700 tokens for this task against glm-5.2's
-19,922, better than three times as much for one extra marker.
+19,922, better than three times as much for two extra markers.
 
-The third row is worth dwelling on. At 64,000 it produced a patch that scored **37/41 with a
-clean build** and looked like a respectable mid-table result. Two of those four "still present"
+The third row is worth dwelling on. At 64,000 it produced a patch that scored **38/41 with a
+clean build** and looked like a respectable mid-table result. Two of those three "still present"
 markers, `C8` and `CF9`, live in `appsettings.json` and `appsettings.Production.json` — files
 the response never reached. The model had not failed them; the patch was cut off first. Only
 `done_reason: length` distinguished that run from a complete one, and it was recorded where a
@@ -270,6 +369,34 @@ with a warning, because a truncated patch reads as a finished one on every other
 
 `glm-5.3` at 63,652 tokens is also uncomfortably close to the 64,000 that truncated the
 previous attempt — same model, same settings, same prompt. Keep the ceiling at 128,000.
+
+### glm-5.4 — the regression undone
+
+`glm-5.4` rewrote 13 files, including a new `appsettings.Production.json`, compiles clean and
+clears all 41 markers. It finished naturally on 46,436 output tokens in 2m 56s.
+
+| | glm-5.4 | glm-5.3 | glm-5.2 |
+|---|---|---|---|
+| Markers | **41/41** | **41/41** | 39/41 |
+| Build | compiles | compiles | compiles |
+| Resolved | 52/62 (84%) | 52/62 (84%) | 47/53 (89%) |
+| Output tokens | 46,436 | 63,652 | 19,922 |
+| Time | 2m 56s | 4m 35s | 2m 16s |
+| `think` | unset | must be `false` | unset |
+| `num_predict` used | 128,000 | 128,000 | 40,000 |
+
+It ran with `think` unset on the first attempt, where `glm-5.3` took four. Its reasoning —
+172,646 characters, four times the length of the answer — came back in the separate reasoning
+field, and the response holds only file blocks and a change summary. That is the same behaviour
+it showed as a scorer, and it removes the trap that made 5.3 awkward.
+
+**It still needs a raised output cap.** 46,436 tokens is over the default 40,000, so at the
+defaults it would have been cut off the way `kimi-k3.1-pro` was. It was given 128,000 and used
+36% of it; 64,000 would have been enough on this run.
+
+Its Resolved figure equals 5.3's to the row — 52 of 62 — under the same pinned reviewer and
+scorer. Of the thirteen patches that build, only `inkling-2-small` and `glm-5.2` are quicker,
+and neither clears every marker.
 
 ### The compiler is the discriminator
 
@@ -302,19 +429,21 @@ one that reported success without attempting the work.
 
 ### What the field found hardest
 
-Across the twenty-three models that produced a patch:
+Across the twenty-six models that produced a patch:
 
 | defect | survived | |
 |---|---|---|
-| `R3` | 14/23 | `GenerateJwtToken` left as one long method |
-| `CF9` | 13/23 | no `appsettings.Production.json` created |
-| `E7` | 12/23 | no rate limiting or account lockout |
-| `D8` | 11/23 | daily transaction limit never enforced |
-| `A6` / `RL2` | 10/23 | connection-leaking `GetOpenConnection` retained |
+| `R3` | 15/26 | `GenerateJwtToken` left as one long method |
+| `CF9` | 13/26 | no `appsettings.Production.json` created |
+| `E7` | 12/26 | no rate limiting or account lockout |
+| `A6` / `RL2` | 10/26 | connection-leaking `GetOpenConnection` retained |
 
 The pattern is consistent: models fix what is visibly wrong in a line of code and skip what
-requires adding something that is not there. Every one of these five needs new code rather
+requires adding something that is not there. Every one of these four needs new code rather
 than a corrected expression.
+
+`D8`, the unenforced daily limit, used to sit in this table at 12 of 24. With the marker
+corrected it survives in 5 of 26, all of them patches that also fail to build.
 
 ---
 
@@ -355,17 +484,17 @@ identical patch every run, where Qwen3.8 does not.
 
 **Laptop: `Muse-Glimmer-30B-imatrix:Q4_K_S`.** The only sub-20GB model whose output compiles.
 
-**If a hosted call is acceptable: `claude-opus-5`.** 40 of 41 with a clean build, and the only
-model that added new files where the fix required them. `kimi-k3`, `glm-5.3` and `MiniMax-M3`
-match it on coverage for less money — but budget `num_predict: 128000` and `think: false` for
-glm-5.3, which will otherwise return nothing usable, and note that M3's peer-review figure was
-measured against a different reviewer and cannot be compared with the rest of the table.
-`kimi-k3.1-pro` matches them too, but prefer `kimi-k3`: the same markers and the same miss for
-two-thirds of the tokens, and it completes at the default ceiling where 3.1-pro needs
-`num_predict: 64000`.
+**If a hosted call is acceptable: `claude-opus-5`.** All 41 with a clean build, and the only
+model that added new files where the fix required them. `kimi-k3`, `glm-5.4` and `glm-5.3`
+match it on markers for less money. Prefer `glm-5.4` to `glm-5.3`: it is quicker, lighter and
+runs with `think` unset, where 5.3 returns nothing usable without `think: false`. Budget
+`num_predict: 128000` for either. `MiniMax-M3` is one marker behind them, and its peer-review
+figure was measured against a different reviewer and cannot be compared with the rest of the
+table. `kimi-k3.1-pro` clears all 41 too, but prefer `kimi-k3`: the same markers for two-thirds
+of the tokens, and it completes at the default ceiling where 3.1-pro needs `num_predict: 64000`.
 
-**When the turnaround matters: `inkling-2-small`.** 39 of 41 with a clean build in 43 seconds,
-at the default settings — two markers behind the two 27B leaders, in under a tenth of their time.
+**When the turnaround matters: `inkling-2-small`.** 40 of 41 with a clean build in 43 seconds,
+at the default settings — one marker behind the leaders, in under a tenth of the 27B models' time.
 
 **Never use for patching:** `Qwen3.5-2B` and `Qwen3.5-0.8B` — one fixes almost nothing, the
 other fabricates having done so.
@@ -390,13 +519,18 @@ successful patches, and five of them would have ranked in the top half.
   a pre-existing package downgrade, and an unresolved restore stops compilation before any C#
   diagnostic appears.
 - **Settings:** temperature 0, 65,536 context, 40,000 output tokens for local models; 64,000
-  for the Anthropic models, `MiniMax-M3` and `kimi-k3.1-pro`; 128,000 for `glm-5.3`; 100,000
-  with `think: false` for `hy4`; 100,000 for `inkling-2-small`. Recorded per run in `config`.
+  for the Anthropic models, `MiniMax-M3` and `kimi-k3.1-pro`; 128,000 for `glm-5.3` and
+  `glm-5.4`; 100,000
+  with `think: false` for `hy4`; 100,000 for `inkling-2-small`; 100,000 with `think: high` and a
+  131,072 context for `Muse-Glimmer-1.5-30B`. Recorded per run in `config`.
 - **Per-model settings:** [../docs/CONFIG_SETTINGS.md](../docs/CONFIG_SETTINGS.md) and the
   `modelfiles/` directory.
 - **Provenance:** every run records its harness commit, all three prompt digests and the
-  `ISSUES.md` digest. Runs span commits `83ba9c8`–`afe34f0`; the changes in that range affect
+  `ISSUES.md` digest. Runs span commits `83ba9c8`–`c0b9538`; the changes in that range affect
   reporting, diagnostics and input budgeting, not scoring.
+- **Re-check:** the `D8` marker was corrected on 2026-12-20 and every archived patched tree was
+  re-verified with the corrected `patch_checks.py`. The mechanical figures here are from that
+  pass; the per-model `patch_summary` files that changed carry a note saying so.
 
 ---
 
@@ -418,6 +552,12 @@ points are not meaningful.
 **The baseline ceiling drifted from 51 to 64** across runs, with the same reviewer on the same
 pristine tree. The ratio column corrects for it; the raw count does not.
 
+**A marker can be wrong, and was.** `D8` marked eight correct fixes as failures for the whole of
+the original sweep, because it tested for a name rather than for the defect. It was found only
+because one patch was read against its verdict. The other forty markers were not audited in the
+same way. `R3`, `C11`, `A5` and `CF7` had already been rewritten for the same kind of fault, so
+this is the fifth, and it should not be assumed to be the last.
+
 **A marker proves a bug's shape is gone, not that the replacement is correct.** MiniMax-M2.7
 and Muse-Glimmer both cleared 39 of 41, but MiniMax's replacement for the MD5 hashing calls a
 type that does not exist. The build check is what separates them.
@@ -434,7 +574,7 @@ mechanical and build results are unaffected.
 returns parseable file blocks, so the harness applies them and scores a fragment as though it
 were finished — and a defect in a file the model never reached is recorded as unfixed.
 `claude-opus-5`, `glm-5.3` and `kimi-k3.1-pro` all hit this, and `kimi-k3` came within 1,073
-tokens of it. Every run now records `delta.patch_truncated`, but four of the twenty-five
+tokens of it. Every run now records `delta.patch_truncated`, but five of the twenty-seven
 needed a raised `num_predict` to produce a valid measurement at all, and the right ceiling is not knowable in
 advance.
 
@@ -442,6 +582,11 @@ advance.
 patcher only. `inkling-2-small`'s post-patch scorecard stopped on the scorer's 24,000-token cap
 and was reported as an ordinary result; the truncation shows only in
 `post_patch.scoring.done_reason`. Its Resolved figure is marked not comparable for that reason.
+
+**One model's build verdict depends on its reasoning level.** `Muse-Glimmer-1.5-30B` compiles at
+`think: high` and fails at `think: low`, on otherwise identical runs. Every other model here was
+measured at one reasoning setting, so it is not known how many of the fourteen failures would
+pass, or of the thirteen passes fail, at another.
 
 **Three models needed non-default settings to run.** `glm-5.3`, `hy4` and `Gemma-4-31B` all have
 reasoning enabled by default and spend their entire output budget on it, returning nothing in
