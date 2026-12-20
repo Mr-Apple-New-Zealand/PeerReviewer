@@ -1,6 +1,6 @@
 # AI Code Patcher Benchmark — Results Summary
 
-Twenty-seven models were asked to *fix* the 70 seeded defects in `SampleBankingApp/`, rather than
+Twenty-eight models were asked to *fix* the 70 seeded defects in `SampleBankingApp/`, rather than
 find them. Each received the same source listing and the same issue list, and returned
 rewritten files. Every patch was then measured three ways: a peer review scored against
 `ISSUES.md`, a direct inspection of the patched source, and a compiler.
@@ -13,7 +13,7 @@ The companion documents are [../ai_code_review_results/SUMMARY.md](../ai_code_re
 
 ## Executive Summary
 
-**Thirteen of twenty-seven produced code that compiles.** That is the finding. Fourteen models
+**Thirteen of twenty-eight produced code that compiles.** That is the finding. Fifteen models
 returned patches that a C# compiler rejects — inventing methods that do not exist, deleting a
 class while still referencing it, dropping a `using` directive, or in one case emitting a
 project file that is not valid XML. A patch that does not build is not a patch, however many
@@ -52,8 +52,12 @@ tokens. At `think: low` it clears the same 40 and the tree does not build. Left 
 default it reasons at its maximum, which was not attempted.
 
 **`hy4` is the near miss.** It cleared 40 of 41 markers in 41 seconds, faster than anything
-that fixed more than a handful of defects — and its tree fails to build on one missing `using`
+that fixed as many — and its tree fails to build on one missing `using`
 directive. Like `glm-5.3`, it returns nothing at the defaults.
+
+**`mimo-v2.6-flash` is the fastest patch measured that fixes anything much, and it does not build.** It
+cleared 37 of 41 markers in 36 seconds and fails on one line of the lockout code it added.
+It too returns nothing at the defaults: it needs `think: false`.
 
 **Model size predicts almost nothing.** `Devstral-2-123B` (75GB) cleared 31 markers in 16
 minutes and did not compile. `Qwen3.5-122B` managed 37 and did not compile. Meanwhile
@@ -114,17 +118,18 @@ verdict and marker count are tied; their order within a tie is not a ranking.
 | 14 | hy4 | 40/41 | 1 × CS | 38/62 | 61% | 8,419 | 41s ‖ |
 | 15 | MiniMax-M2.7 | 39/41 | 3 × CS | 37/61 | 61% | 9,427 | 10m 57s |
 | 16 | claude-sonnet-5 | 38/41 | 1 × CS | 20/56 | 36% | 55,820 | 7m 7s |
-| 17 | Codestral-22B | 37/41 | 1 × CS | 28/51 | 55% | 8,270 | 3m 44s |
-| 18 | Qwen3.5-122B | 37/41 | 2 × CS | 31/62 | 50% | 10,902 | 2m 30s |
-| 19 | Qwen3-32B | 36/41 | 3 × CS | 58/61 | 95% | 6,543 | 4m 6s |
-| 20 | gpt-oss-120B | 32/41 | 1 × CS | 45/61 | 74% | 7,301 | 1m 25s |
-| 21 | Qwen3-Coder-30B | 31/41 | **MSB4025** | 34/58 | 59% | 7,134 | 58s |
-| 22 | Devstral-2-123B | 31/41 | 1 × CS | 36/53 | 68% | 5,875 | 16m 16s |
-| 23 | Qwen3.5-4B | 30/41 | 10 × CS | 24/62 | 39% | 8,924 | 1m 4s |
-| 24 | Qwen3-Coder-Next | 29/41 | NU1902 ¶ | 20/61 | 33% | 7,837 | 1m 17s |
-| 25 | Qwen3.5-9B | 26/41 | 4 × CS | 34/62 | 55% | 9,161 | 1m 31s |
-| 26 | Qwen3.5-2B | 9/41 | 5 × CS | 10/62 | 16% | 6,286 | 28s |
-| 27 | Qwen3.5-0.8B | 0/41 | no patch | — | — | 1,203 | 4s |
+| 17 | mimo-v2.6-flash | 37/41 | 1 × CS | 52/53 | 98% | 9,083 | 36s ⊕ |
+| 18 | Codestral-22B | 37/41 | 1 × CS | 28/51 | 55% | 8,270 | 3m 44s |
+| 19 | Qwen3.5-122B | 37/41 | 2 × CS | 31/62 | 50% | 10,902 | 2m 30s |
+| 20 | Qwen3-32B | 36/41 | 3 × CS | 58/61 | 95% | 6,543 | 4m 6s |
+| 21 | gpt-oss-120B | 32/41 | 1 × CS | 45/61 | 74% | 7,301 | 1m 25s |
+| 22 | Qwen3-Coder-30B | 31/41 | **MSB4025** | 34/58 | 59% | 7,134 | 58s |
+| 23 | Devstral-2-123B | 31/41 | 1 × CS | 36/53 | 68% | 5,875 | 16m 16s |
+| 24 | Qwen3.5-4B | 30/41 | 10 × CS | 24/62 | 39% | 8,924 | 1m 4s |
+| 25 | Qwen3-Coder-Next | 29/41 | NU1902 ¶ | 20/61 | 33% | 7,837 | 1m 17s |
+| 26 | Qwen3.5-9B | 26/41 | 4 × CS | 34/62 | 55% | 9,161 | 1m 31s |
+| 27 | Qwen3.5-2B | 9/41 | 5 × CS | 10/62 | 16% | 6,286 | 28s |
+| 28 | Qwen3.5-0.8B | 0/41 | no patch | — | — | 1,203 | 4s |
 
 † Its patched tree was large enough to truncate the reviewer's input, so 98% is an upper bound.
 ‡ Reviewed by Muse-Glimmer, not Gemma — the figure is not comparable (see Limitations). Applies
@@ -139,6 +144,8 @@ default 40,000. See *glm-5.4*.
 files. See *kimi-k3.1-pro*.
 ‖ Required `think: false`; at the defaults it spends the whole 40,000-token budget on reasoning
 and returns no patch. See *hy4*.
+⊕ Required `think: false`; at the defaults it spent all 100,000 tokens on reasoning, most of it
+one repeated loop, and returned no patch. See *mimo-v2.6-flash*.
 ※ The post-patch scorecard was cut off: the pinned scorer stopped on its 24,000-token cap, where
 it normally needs about 4,100, so the post-patch counts — and Resolved with them — are not
 reliable. Its mechanical and build results do not involve the scorer. See *inkling-2-small*.
@@ -255,8 +262,8 @@ cut off before reaching the callers. At 64,000 it finished naturally, at 90% of 
 
 ### hy4 — 40 of 41 in 41 seconds, and one missing `using`
 
-`hy4` rewrote 13 files in 40.8 seconds on 8,419 output tokens. Only `Qwen3.5-2B` and
-`Qwen3.5-0.8B` were quicker, and they fixed 9 markers and none. It cleared 40 of 41, leaving
+`hy4` rewrote 13 files in 40.8 seconds on 8,419 output tokens. Only `mimo-v2.6-flash`, `Qwen3.5-2B` and
+`Qwen3.5-0.8B` were quicker; the first cleared 37 markers, the other two 9 and none. It cleared 40 of 41, leaving
 only `R3` — `GenerateJwtToken` is still one long method — which is the defect the field found
 hardest.
 
@@ -274,6 +281,34 @@ build.
 no file blocks at all. With `think: false` it finished naturally on 8,419 tokens — a fifth of
 the default cap. The recorded run also raised `num_predict` to 100,000, which turned out not to
 be needed.
+
+### mimo-v2.6-flash — 37 of 41 in 36 seconds, and one tuple that lost its names
+
+`mimo-v2.6-flash` rewrote 14 files in 36.3 seconds on 9,083 output tokens — quicker than `hy4` and
+`inkling-2-small`, and the fastest patch measured that fixes more than a handful of defects. It
+cleared 37 of 41 markers. The four it left are `A6` and `RL2` (the connection-leaking
+`GetOpenConnection` is still exported), `R3` (`GenerateJwtToken` is still one long method) and
+`CF9` (no `appsettings.Production.json`).
+
+**It does not compile.** To fix `E7` it added a login lockout to `AuthController.cs`, keyed on a
+dictionary of `(int Count, DateTime? LockedUntil)` tuples. Line 46 reads an entry with a
+conditional whose fallback is an unnamed `(0, (DateTime?)null)`, so the result has no element
+names, and line 47 then reads `state.Count` from it — one `CS0019`, the only new error the
+compiler reported. It is a one-line failure of the same kind as `hy4`'s and `claude-sonnet-5`'s
+missing `using`, and it puts the patch below the line beside `Codestral-22B` and
+`Qwen3.5-122B`, which cleared the same 37.
+
+Its Resolved figure is 52 of 53, or 98%: Gemma could name 53 defects before the patch and one
+after, the missing tests. That is the highest ratio of any patch that fails to build, and it
+is the clearest case in the table of why the ratio cannot be read without the build verdict.
+
+**It will not run at the defaults.** The first attempt, with `think` unset and
+`num_predict: 100000`, spent all 100,000 tokens on reasoning, stopped on `length`, and returned
+an empty answer. The first third of that reasoning is a real plan, file by file; the rest is
+one passage repeated about 1,430 times — "OK, I'm going to write all the files now. No more
+deliberation." A larger cap would not have helped. With `think: false` it finished naturally
+on 9,083 tokens. As a scorer the same model ran cleanly with `think` unset, so the setting is
+needed for this role and not for that one.
 
 ### Muse-Glimmer-1.5-30B — one marker ahead of 1.0, if it is given room to reason
 
@@ -400,7 +435,7 @@ and neither clears every marker.
 
 ### The compiler is the discriminator
 
-Fourteen models emitted code a compiler rejects, and the failures are strikingly similar. The
+Fifteen models emitted code a compiler rejects, and the failures are strikingly similar. The
 most common is rewriting one file and breaking a reference from another:
 
 | model | what broke |
@@ -410,6 +445,7 @@ most common is rewriting one file and breaking a reference from another:
 | Codestral-22B | rewrote `Models/User.cs`; `TransactionService` can no longer find `User` |
 | gpt-oss-120B | replaced string concatenation with `StringBuilder`, no `using System.Text;` |
 | hy4 | caught `SmtpException` in `TransactionService.cs`, no `using System.Net.Mail;` |
+| mimo-v2.6-flash | read `state.Count` from a tuple whose element names a conditional had dropped |
 | MiniMax-M2.7 | replaced MD5 with a call to `HashAlgorithmNames`, which does not exist |
 | Qwen3-Coder-30B | emitted a `.csproj` that is not valid XML — nothing compiles at all |
 
@@ -429,21 +465,21 @@ one that reported success without attempting the work.
 
 ### What the field found hardest
 
-Across the twenty-six models that produced a patch:
+Across the twenty-seven models that produced a patch:
 
 | defect | survived | |
 |---|---|---|
-| `R3` | 15/26 | `GenerateJwtToken` left as one long method |
-| `CF9` | 13/26 | no `appsettings.Production.json` created |
-| `E7` | 12/26 | no rate limiting or account lockout |
-| `A6` / `RL2` | 10/26 | connection-leaking `GetOpenConnection` retained |
+| `R3` | 16/27 | `GenerateJwtToken` left as one long method |
+| `CF9` | 14/27 | no `appsettings.Production.json` created |
+| `E7` | 12/27 | no rate limiting or account lockout |
+| `A6` / `RL2` | 11/27 | connection-leaking `GetOpenConnection` retained |
 
 The pattern is consistent: models fix what is visibly wrong in a line of code and skip what
 requires adding something that is not there. Every one of these four needs new code rather
 than a corrected expression.
 
 `D8`, the unenforced daily limit, used to sit in this table at 12 of 24. With the marker
-corrected it survives in 5 of 26, all of them patches that also fail to build.
+corrected it survives in 5 of 27, all of them patches that also fail to build.
 
 ---
 
@@ -499,8 +535,8 @@ at the default settings — one marker behind the leaders, in under a tenth of t
 **Never use for patching:** `Qwen3.5-2B` and `Qwen3.5-0.8B` — one fixes almost nothing, the
 other fabricates having done so.
 
-**Always run the build check.** Five of the fourteen failures cost one line — a missing `using`,
-a dropped field. Without a compiler in the loop, all fourteen would have been scored as
+**Always run the build check.** Six of the fifteen failures cost one line — a missing `using`,
+a dropped field, a tuple that lost its names. Without a compiler in the loop, all fifteen would have been scored as
 successful patches, and five of them would have ranked in the top half.
 
 ---
@@ -521,13 +557,14 @@ successful patches, and five of them would have ranked in the top half.
 - **Settings:** temperature 0, 65,536 context, 40,000 output tokens for local models; 64,000
   for the Anthropic models, `MiniMax-M3` and `kimi-k3.1-pro`; 128,000 for `glm-5.3` and
   `glm-5.4`; 100,000
-  with `think: false` for `hy4`; 100,000 for `inkling-2-small`; 100,000 with `think: high` and a
+  with `think: false` for `hy4` and `mimo-v2.6-flash`; 100,000 for `inkling-2-small`; 100,000 with `think: high` and a
   131,072 context for `Muse-Glimmer-1.5-30B`. Recorded per run in `config`.
 - **Per-model settings:** [../docs/CONFIG_SETTINGS.md](../docs/CONFIG_SETTINGS.md) and the
   `modelfiles/` directory.
 - **Provenance:** every run records its harness commit, all three prompt digests and the
-  `ISSUES.md` digest. Runs span commits `83ba9c8`–`c0b9538`; the changes in that range affect
-  reporting, diagnostics and input budgeting, not scoring.
+  `ISSUES.md` digest. Runs span commits `83ba9c8`–`6ce8065`; the changes in that range affect
+  reporting, diagnostics and input budgeting, not scoring, apart from the `D8` marker
+  correction, which was re-applied to every earlier patch.
 - **Re-check:** the `D8` marker was corrected on 2026-12-20 and every archived patched tree was
   re-verified with the corrected `patch_checks.py`. The mechanical figures here are from that
   pass; the per-model `patch_summary` files that changed carry a note saying so.
@@ -574,7 +611,7 @@ mechanical and build results are unaffected.
 returns parseable file blocks, so the harness applies them and scores a fragment as though it
 were finished — and a defect in a file the model never reached is recorded as unfixed.
 `claude-opus-5`, `glm-5.3` and `kimi-k3.1-pro` all hit this, and `kimi-k3` came within 1,073
-tokens of it. Every run now records `delta.patch_truncated`, but five of the twenty-seven
+tokens of it. Every run now records `delta.patch_truncated`, but five of the twenty-eight
 needed a raised `num_predict` to produce a valid measurement at all, and the right ceiling is not knowable in
 advance.
 
@@ -585,12 +622,12 @@ and was reported as an ordinary result; the truncation shows only in
 
 **One model's build verdict depends on its reasoning level.** `Muse-Glimmer-1.5-30B` compiles at
 `think: high` and fails at `think: low`, on otherwise identical runs. Every other model here was
-measured at one reasoning setting, so it is not known how many of the fourteen failures would
+measured at one reasoning setting, so it is not known how many of the fifteen failures would
 pass, or of the thirteen passes fail, at another.
 
-**Three models needed non-default settings to run.** `glm-5.3`, `hy4` and `Gemma-4-31B` all have
+**Four models needed non-default settings to run.** `glm-5.3`, `hy4`, `mimo-v2.6-flash` and `Gemma-4-31B` all have
 reasoning enabled by default and spend their entire output budget on it, returning nothing in
-the answer field; all three need `think: false`. `think` unset does not mean off — it means the
+the answer field; all four need `think: false`. `think` unset does not mean off — it means the
 model decides. Per-model settings are in
 [../docs/CONFIG_SETTINGS.md](../docs/CONFIG_SETTINGS.md).
 

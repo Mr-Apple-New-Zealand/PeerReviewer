@@ -26,6 +26,7 @@ is what you actually pull and run.
 | `glm-5.2`          | n/a - hosted API                              | `glm-5.2`                              | n/a     | n/a           | yes          |
 | `glm-5.3`          | n/a - hosted API                              | `glm-5.3:cloud`                        | n/a     | n/a           | yes          |
 | `glm-5.4`          | n/a - hosted API                              | `glm-5.4:cloud`                        | n/a     | n/a           | yes          |
+| `mimo-v2.6-flash`  | n/a - hosted API                              | `mimo-v2.6-flash:cloud`                | n/a     | n/a           | yes          |
 | `Qwen3.5-122B`     | Qwen3.5-122B-A10B-f16-imatrix:Q4_K_S.gguf     | `Qwen3.5-122B-imatrix:Q4_K_S`          | 69.7 GB | 76.1 GB       | no           |
 | `Qwen3.6-27B`      | Qwen3.6-27B-f16:Q4_K_S.gguf                   | `Qwen3.6-27B:Q4_K_S`                   | 15.8 GB | 33.3 GB       | no           |
 | `Muse-Glimmer-30B` | Muse-Glimmer-30B-imatrix:Q4_K_S               | `Muse-Glimmer-30B-imatrix:Q4_K_S`      | 16.1 GB | **19.6 GB**   | no           |
@@ -106,6 +107,7 @@ hy4:cloud                            | 65536   | 100000 †    | false  | 0
 inkling-2-small:cloud                | 65536   | 40000 ‡     | blank  | 0          
 Kimi-k3                              | 65536   | 40000       | blank  | 0        
 kimi-k3.1-pro:cloud                  | 65536   | 100000 *    | blank  | 0          
+mimo-v2.6-flash:cloud                | 65536   | 100000 ¶    | false ¶| 0          
 MiniMax-M2.7:Q3_K_S                  | 65536   | 40000       | blank  | 0          
 minimax-m3:cloud                     | 65536   | 40000       | blank  | 0          
 Muse-Glimmer-30B-imatrix:Q4_K_S      | 65536   | 40000       | blank  | 0          
@@ -185,6 +187,24 @@ The patch would not have fitted the default 40,000, so raise `patch_num_predict`
 scorer's largest response fits 40,000 but is 88% of the scorer workflow's own
 default of 24,000, so keep `num_predict` at 40000 or above there too. The
 review fitted the default 40,000; its raised cap was a precaution.
+
+**¶ `mimo-v2.6-flash` needs `think: false` as a patcher, and only as a patcher.** With
+`think` blank and `num_predict: 100000` the patcher spent all 100,000 tokens on
+reasoning and returned an empty answer. It was not short of room: after a real
+plan, the reasoning repeats one passage about 1,430 times, so a larger cap would
+not help. The scorer ran cleanly with `think` blank:
+
+| Role     | think | num_predict | temperature | Tokens used               |
+| -------- | ----- | ----------- | ----------- | ------------------------- |
+| Reviewer | false | 100000      | 0           | 9,586 (recorded)          |
+| Patcher  | blank | 100000      | 0           | 100,000, no patch         |
+| Patcher  | false | 100000      | 0           | 9,083 (recorded)          |
+| Scorer   | blank | 24000       | 0           | 6,538 (largest of three)  |
+
+The patch fitted the default 40,000 with room to spare once reasoning was off.
+The review was run with `think: false` as a precaution after the patch failure;
+it was not tried with `think` blank, so it is not known whether that role needs
+the setting. Both the review and the patch fitted the default 40,000.
 
 **♦ `Muse-Glimmer-1.5-30B`'s result depends on its `think` level, and blank is not
 off.** Ollama's `glimmer-1.5` renderer turns `think` into the number the model

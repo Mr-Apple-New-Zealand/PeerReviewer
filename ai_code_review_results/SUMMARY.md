@@ -1,6 +1,6 @@
 # AI Code Review Benchmark — Results Summary
 
-Twenty-seven models were asked to review the same deliberately-flawed C# application
+Twenty-eight models were asked to review the same deliberately-flawed C# application
 (`SampleBankingApp/`) and their reviews were scored against 70 known, seeded defects
 recorded in `ISSUES.md`. Every model received an identical prompt, an identical system
 prompt, and identical sampler settings. Full per-model settings are in
@@ -45,9 +45,14 @@ adjusted; Sonnet used fewer output tokens (19,751 vs 23,932) and finished in 2m5
 4m20s. At roughly 40% of Opus's price this is the clear value choice for hosted review, and
 there is no evidence in this benchmark for paying the Opus premium on this task.
 
+**`mimo-v2.6-flash` is the fastest review measured, at 44 seconds, and its 61 is a floor.** Every one of
+its 36 checkable findings verified, but the scorer could not ground five findings the review
+plainly makes, and on an earlier attempt it lost thirteen. Read against the review, the
+figure is about 66. It was run with `think: false`.
+
 **`Qwen3.8-27B` is still the local model with nothing to take back.** It scored 62, below
 `Muse-Glimmer-1.5-30B` at 69, `Qwen3.5-122B` at 64 and `Muse-Glimmer-30B` at 63, and level with
-`Qwen3.6-27B`. It is one of only two models in the entire fleet, with `hy4`, to achieve **100%
+`Qwen3.6-27B`. It is one of only three models in the entire fleet, with `hy4` and `mimo-v2.6-flash`, to achieve **100%
 precision on a full-size sample**: every one of the 38 findings we could independently verify
 was genuinely supported by its review. `Qwen3.6-27B` was credited with all 70 and lost eight of
 them to the checks. It also finishes a review without a pre-release Ollama build, which
@@ -95,7 +100,7 @@ Adjusted Found as an upper bound.** Manual inspection of several such sheets fou
 | 4= | **kimi-k3.1-pro** | **68** | 69/1/0 | 97% (39) | 0 / 399 | Needs a 100,000-token output cap — see notes |
 | 4= | **glm-5.4** | **68** | 69/0/1 | 97% (39) | 0 / 194 | One row (`M1`) removed — see notes |
 | 4= | **MiniMax-M3** | **68** | 70/0/0 | 95% (40) | 0 / 214 | Two rows (`R3`, `M1`) removed — see notes |
-| 4= | **glm-5.2** | **68** | 70/0/0 | 95% (40) | 0 / 154 | Cloud-hosted; fastest at 47s |
+| 4= | **glm-5.2** | **68** | 70/0/0 | 95% (40) | 0 / 154 | Cloud-hosted; 47s, the fastest of the leaders |
 | 4= | **glm-5.3** | **68** | 70/0/0 | 95% (40) | 0 / 66 | Reasoning inlined in the review; reads as 67 — see notes |
 | 9= | **claude-opus-5** | **67** | 69/0/1 | 95% (39) | 0 / 374 | Two rows (`R3`, `M1`) removed |
 | 9= | **claude-sonnet-5** | **67** | 70/0/0 | 92% (40) | 0 / 201 | Matches Opus at lower cost |
@@ -104,18 +109,19 @@ Adjusted Found as an upper bound.** Manual inspection of several such sheets fou
 | 13 | Muse-Glimmer-30B | 63 | 69/0/1 | 85% (39) | 0 / 110 | Strong for its RAM footprint |
 | 14= | **Qwen3.8-27B** | 62 | 62/0/8 | **100% (38)** | 0 / 220 | **Only local model with a clean sheet — see notes** |
 | 14= | Qwen3.6-27B | 62 | 70/0/0 | 80% (40) | 0 / 72 | Eight credited rows removed; reading found more |
-| 16= | MiniMax-M2.7 | 57 | 58/7/5 | 97% (32) | 0 / 176 | 99GB for a mid-table result |
-| 16= | gpt-oss-120B | 57 | 62/0/8 | 86% (35) | 1 / 55 | |
-| 16= | Qwen3-Coder-Next | 57 | 63/0/7 | 83% (35) | 0 / 126 | Reading found further over-credits |
-| 19 | Gemma-4-31B | 54 | 55/3/12 | 97% (33) | 0 / 87 | Honest scoring, few false claims |
-| 20 | Qwen3.5-4B | 53 | 60/9/1 | 80% (35) | 0 / 285 | Remarkable for 3GB |
-| 21 | **Qwen3.5-9B** | 39 | 41/28/1 | 92% (24) | 1 / 97 | **Best laptop model — see notes** |
-| 22 | Qwen3-Coder-30B | 33 | 36/27/7 | 82% (17) | 0 / 1039 | Truncated; 90% of rows were test filler |
-| 23 | Devstral-2-123B | 31 | 32/28/10 | 94% (18) | 0 / 63 | 75GB, shallowest review of any model |
-| 24 | Qwen3-32B | 24 | 29/11/30 | 72% (18) | 0 / 44 | 2 rows scored against the wrong issue |
-| 25 | Qwen3.5-2B | 22 | 22/36/12 | 100% (13) | 0 / 143 | Thin but honest |
-| 26 | Codestral-22B | 20 | 23/46/1 | 79% (14) | 0 / 79 | Under-credited on reading |
-| 27 | Qwen3.5-0.8B | 18 | 21/10/39 | 73% (11) | **4 / 902** | Hit token limit at 14m41s |
+| 16 | mimo-v2.6-flash | 61 | 61/0/9 | **100% (36)** | 0 / 250 | Fastest review, at 44s; five genuine findings lost to grounding — see notes |
+| 17= | MiniMax-M2.7 | 57 | 58/7/5 | 97% (32) | 0 / 176 | 99GB for a mid-table result |
+| 17= | gpt-oss-120B | 57 | 62/0/8 | 86% (35) | 1 / 55 | |
+| 17= | Qwen3-Coder-Next | 57 | 63/0/7 | 83% (35) | 0 / 126 | Reading found further over-credits |
+| 20 | Gemma-4-31B | 54 | 55/3/12 | 97% (33) | 0 / 87 | Honest scoring, few false claims |
+| 21 | Qwen3.5-4B | 53 | 60/9/1 | 80% (35) | 0 / 285 | Remarkable for 3GB |
+| 22 | **Qwen3.5-9B** | 39 | 41/28/1 | 92% (24) | 1 / 97 | **Best laptop model — see notes** |
+| 23 | Qwen3-Coder-30B | 33 | 36/27/7 | 82% (17) | 0 / 1039 | Truncated; 90% of rows were test filler |
+| 24 | Devstral-2-123B | 31 | 32/28/10 | 94% (18) | 0 / 63 | 75GB, shallowest review of any model |
+| 25 | Qwen3-32B | 24 | 29/11/30 | 72% (18) | 0 / 44 | 2 rows scored against the wrong issue |
+| 26 | Qwen3.5-2B | 22 | 22/36/12 | 100% (13) | 0 / 143 | Thin but honest |
+| 27 | Codestral-22B | 20 | 23/46/1 | 79% (14) | 0 / 79 | Under-credited on reading |
+| 28 | Qwen3.5-0.8B | 18 | 21/10/39 | 73% (11) | **4 / 902** | Hit token limit at 14m41s |
 
 *Fabricated cites = review references to source lines that do not exist in the file.*
 
@@ -403,6 +409,43 @@ It needs Ollama v0.40.25-rc0 or later — see
 [docs/CONFIG_SETTINGS.md](../docs/CONFIG_SETTINGS.md). Its memory footprint has not been
 measured, so it is absent from the laptop table below.
 
+### mimo-v2.6-flash — the fastest review, and a score the scorer could not hold
+
+`mimo-v2.6-flash` returned its review in 44.2 seconds on 9,586 output tokens — quicker than `glm-5.2`'s 47
+seconds and the fastest review measured. It is credited with 61 of 70, with no Partial ratings,
+100% precision on 36 checkable findings and 250 source citations, none of them beyond the end
+of a file. It was run with `think: false` and a 100,000-token cap, because its patch at the
+default reasoning setting looped and returned nothing; the review was not tried with `think`
+unset.
+
+**The 61 is a floor.** The grounding check downgraded nine rows to Missed because the scorer's
+Note could not be matched to a sentence in the review. Five of those findings are in the
+review in plain terms:
+
+| Row | What the review says |
+|---|---|
+| `C6` | three rows: `Transfer` and `Deposit` interpolate values into UPDATE statements |
+| `L5` | "`Transfer` has no self-transfer check — `fromUserId == toUserId` produces a net loss of the fee" |
+| `N5` | "`IsValidEmail` calls `email.Length` before any null check", and the same for `IsValidUsername` |
+| `M3` | `"notifications@company.com"` and `"support@company.com"` hardcoded |
+| `CF8` | "`Newtonsoft.Json` `12.0.3` is outdated" |
+
+The other four (`R3`, `N4`, `M1`, `M4`) are not in the review. Read against the review the
+figure is about 66, which would put it above `Qwen3.5-122B` instead of just below the two 27B
+models.
+
+**The first attempt lost far more.** The same run was dispatched twice. The first attempt was
+credited with 51: nineteen rows were downgraded, and thirteen of them — `C4`, `C6`, `C7`, `C9`,
+`CF3`, `E4`, `E6`, `RL1`, `RL3`, `RL5`, `N7`, `M3` and `UT` — are in that review. The two reviews
+differ in wording, so this is two samples and not one text scored twice, but both land at about 65
+once the lost rows are counted. The recorded result is the second attempt.
+
+The likely cause is how the review is written. It is unusually granular — one issue is often
+split across several table rows, `C6` across three and the `Login` resource leak across five —
+so a scorer Note that summarises them overlaps no single sentence well enough to pass. That
+has not been confirmed against the scorer's raw Notes, which the run does not keep. It is the
+opposite of the scorer's usual fault: here the checks removed credit the review had earned.
+
 ### Qwen3.8-27B — the local model with a clean sheet
 
 62 findings, and **every checkable one verified**. No fabricated citations across 220 source
@@ -534,6 +577,7 @@ be used.
   `kimi-k3.1-pro` (100,000 output tokens) and `hy4` (100,000 output tokens and `think: false`).
   `Muse-Glimmer-1.5-30B` ran at the standard settings, where `think` unset is its maximum
   reasoning level. `glm-5.4` was given 100,000 output tokens with `think` unset and used 21,718.
+  `mimo-v2.6-flash` was given 100,000 output tokens with `think: false` and used 9,586.
   Per-model `think` settings and any deviations are recorded
   in [docs/CONFIG_SETTINGS.md](../docs/CONFIG_SETTINGS.md), and every scorecard reprints the
   exact values used for that run.
@@ -632,11 +676,17 @@ verdicts were regenerated with the same rules, which changes no score.
 ## Known limitations
 
 **The scorer is the weakest component.** It is a model, not a parser, and it consistently
-prefers crediting a near-miss over recording a clean Missed. Sixteen of the twenty-seven sheets
+prefers crediting a near-miss over recording a clean Missed. Seventeen of the twenty-eight sheets
 contain zero Partial ratings, which is not credible on a 70-issue task. The automated checks recover
 much of this — they made 15 to 17 corrections on some sheets — but they verify that evidence
 *exists*, not that it is *relevant*. Manual reading of several sheets found a further 6–9
 over-credits each.
+
+**The grounding check can remove findings a review does make.** It compares the scorer's Note
+with the review's sentences, so it fails when the Note summarises several of them. `mimo-v2.6-flash` lost
+five genuine findings that way on its recorded run and thirteen on an earlier attempt — see
+its note. No other sheet has been read for this, so it is not known how many carry the same
+loss.
 
 **A check can be wrong, and ten were.** Ten of the 40 spot-check rows credited findings the
 reviews never made, and they stood until sheets were read against them — see *The spot-check
