@@ -14,8 +14,8 @@ roles. Both were run as the `imatrix:Q4_K_S` quantisation on the same Ollama hos
 | **Patcher** — fixes them | 39 of 41 markers, compiles, 8m 0s | 40 of 41 markers, compiles, 6m 12s | 1.5, by one marker — but only at `think: high` |
 | **Scorer** — grades a review | 100.0%, 0 ungrounded, 266s | 100.0%, 0 ungrounded, 285s | Level |
 
-- **Switch to 1.5 for reviewing.** Its review is level with the hosted models and is the best
-  local review measured. 1.0's review needed checking; roughly one claim in seven did not hold.
+- **Switch to 1.5 for reviewing.** Its review is level with the hosted models and is the joint best
+  local review measured, with `Qwen4-35B-A3B`, which is six times quicker. 1.0's review needed checking; roughly one claim in seven did not hold.
 - **There is little reason to switch for patching, and none for scoring.** 1.5 clears one more
   marker, but it adds a setting that can break the patch if it is wrong. The scorer results are
   the same.
@@ -40,7 +40,7 @@ cap and `think` unset. The review was graded against the 70 seeded defects by
 | Reasoning returned | 34,921 characters | 79,697 characters |
 | Output tokens, of 40,000 | 10,696 | 29,840 |
 | Time | 4m 37s | 12m 28s |
-| Rank among 31 reviewers | 16th | joint 2nd |
+| Rank among 32 reviewers | 17th | joint 2nd |
 
 **Adjusted Found** is the number of defects credited, less those where a check showed the review
 never mentioned the subject. **Precision** is the share of independently checkable findings that
@@ -87,7 +87,7 @@ and a **build** of the patched tree.
 | Output tokens | 18,637 | 7,400 | 14,707 |
 | Time | 8m 0s | 3m 21s | 6m 12s |
 | Context / output cap | 65,536 / 40,000 | 65,536 / 40,000 | 131,072 / 100,000 |
-| Rank among 31 patchers | 14th | — | 11th |
+| Rank among 32 patchers | 14th | — | 11th |
 
 At `think: high`, 1.5 clears one more marker than 1.0 and also builds, on a fifth fewer tokens
 and in three quarters of the time. The raised context and cap were a precaution; the run would
@@ -128,7 +128,7 @@ naming none, and a decoy naming 16.
 | Misaligned rows | 0 | 1 |
 | Time on the perfect review | 266.1s | 284.9s |
 | Largest response | 10,132 tokens | 12,705 tokens |
-| Rank among 31 scorers | 18th | 20th |
+| Rank among 32 scorers | 19th | 21st |
 
 Both are flawless on accuracy. The two differences are cosmetic:
 

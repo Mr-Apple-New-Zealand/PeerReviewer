@@ -35,6 +35,7 @@ is what you actually pull and run.
 | `Muse-Glimmer-30B` | Muse-Glimmer-30B-imatrix:Q4_K_S               | `Muse-Glimmer-30B-imatrix:Q4_K_S`      | 16.1 GB | **19.6 GB**   | no           |
 | `Muse-Glimmer-1.5-30B` | Muse-Glimmer-1.5-30B-f16-imatrix:Q4_K_S.gguf | `Muse-Glimmer-1.5-30B-imatrix:Q4_K_S` | not measured | not measured | no |
 | `Qwen3.8-27B`      | Qwen3.8-27B-f16-imatrix:Q4_K_S.gguf           | `Qwen3.8-27B-imatrix:Q4_K_S`           | 15.8 GB | 33.3 GB       | no           |
+| `Qwen4-35B-A3B`    | Qwen4-35B-A3B-f16-imatrix:Q4_K_S.gguf         | `Qwen4-35B-A3B-imatrix:Q4_K_S`         | not measured | not measured | no |
 | `gpt-oss-120B`     | gpt-oss-120B-f16.gguf                         | `gpt-oss:120b`                         | 65.4 GB | 70.2 GB       | no           |
 | `Qwen3-Coder-Next` | Qwen3-Coder-Next-f16-imatrix:Q5_K_S.gguf      | `Qwen3-Coder-Next-imatrix:Q5_K_S`      | 55.0 GB | 61.4 GB       | no           |
 | `MiniMax-M2.7`     | MiniMax-M2.7-bf16:Q3_K_S.gguf                 | `MiniMax-M2.7:Q3_K_S`                  | 98.7 GB | 115.3 GB      | no           |
@@ -128,6 +129,7 @@ Qwen3.5-9B-imatrix:Q4_K_S            | 65536   | 40000       | false  | 0
 Qwen3.5-122B-imatrix:Q4_K_S          | 65536   | 40000       | blank  | 0          
 Qwen3.6-27B:Q4_K_S                   | 65536   | 40000       | medium | 0          
 Qwen3.8-27B-imatrix:Q4_K_S           | 65536   | 40000       | medium | 0          
+Qwen4-35B-A3B-imatrix:Q4_K_S         | 65536   | 40000 ✪     | blank  | 0          
 ```
 
 **\* `kimi-k3.1-pro` does not complete at `num_predict: 40000`.** With `think`
@@ -257,6 +259,22 @@ its reasoning came back in the separate reasoning field. The patcher was given
 
 The patch used 65% of the default 40,000, the review 54%, and the scorer's decoy
 response 64% of its 24,000. The tag must end in `:cloud`.
+
+**✪ `Qwen4-35B-A3B` ran at the defaults, with little headroom as a patcher.** `think`
+was blank in all three roles, which is the model's `high` level, and its
+reasoning came back in the separate reasoning field:
+
+| Role     | think | num_predict | temperature | Tokens used               |
+| -------- | ----- | ----------- | ----------- | ------------------------- |
+| Reviewer | blank | 40000       | 0           | 16,079                    |
+| Patcher  | blank | 40000       | 0           | 34,441                    |
+| Scorer   | blank | 24000       | 0           | 5,095 (largest of three)  |
+
+The patch used 86% of the 40,000 cap. For a local model the cap comes out of
+`num_ctx`, so raise both together. Its other reasoning levels are xhigh, low and
+off, and how Ollama's `think` values map onto them has not been tested. Its
+weights and resident size have not been measured: read
+`/api/ps` after a run. See `modelfiles/Modelfile.Qwen4-35B-A3B`.
 
 **♦ `Muse-Glimmer-1.5-30B`'s result depends on its `think` level, and blank is not
 off.** Ollama's `glimmer-1.5` renderer turns `think` into the number the model

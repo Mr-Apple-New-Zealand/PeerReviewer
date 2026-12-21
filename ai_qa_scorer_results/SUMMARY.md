@@ -1,10 +1,10 @@
 # Scorer Benchmark — Results Summary
 
-Thirty-one models were tested as *scorers* — the component that grades a code review against
+Thirty-two models were tested as *scorers* — the component that grades a code review against
 `ISSUES.md` — rather than as reviewers. Each was given three synthetic reviews with known
 correct answers and asked to produce a scorecard. Every model received an identical prompt,
 system prompt and sampler settings; the harness records both digests and the decoy definition
-in each run’s `results.json`, and all thirty-one share the same values.
+in each run’s `results.json`, and all thirty-two share the same values.
 
 The companion document for the review benchmark is
 [../ai_code_review_results/SUMMARY.md](../ai_code_review_results/SUMMARY.md).
@@ -13,7 +13,7 @@ The companion document for the review benchmark is
 
 ## Executive Summary
 
-**Twenty-one of the thirty-one scored a perfect 100.0%, so the headline Score does not rank them.**
+**Twenty-two of the thirty-two scored a perfect 100.0%, so the headline Score does not rank them.**
 The number that separates a good scorer from a bad one is **Ungrounded** — rows the scorer
 rated Found or Partial with nothing in the review to support them. That column runs from 0 to
 84 across a field whose Scores run from 100.0% to 98.9%.
@@ -29,9 +29,9 @@ rated 63. The grounding check stripped 52, 49 and 58 unsupported rows respective
 three still *score* 98.9–100%. Without that check they would silently inflate every review
 they graded.
 
-**`MiniMax-M3` is the best-balanced scorer measured.** It is one of eight to get the decoy
+**`MiniMax-M3` is the best-balanced scorer measured.** It is one of nine to get the decoy
 exactly right — 16 of the 16 named issues, 0 of the 52 silent ones — with zero ungrounded rows,
-and at 44.0 seconds it is one of the five quick ones in that group, against 229.9s for
+and at 44.0 seconds it is one of the six quick ones in that group, against 229.9s for
 `Gemma-4-31B` and 266s for `Muse-Glimmer-30B`. It rewrites only 5 reference
 Descriptions across the three reviews, where `glm-5.2` rewrites 16. Its predecessor `MiniMax-M2.7` credited all 70 on the same
 decoy — the single worst result in the benchmark — so this is the largest measured improvement
@@ -107,26 +107,27 @@ correct.
 | 9 | Claude-Sonnet-5 | 100.0% | **0** | 16/70 | 17 | 43.9s | Clean, hosted |
 | 10 | **MiniMax-M3** | 100.0% | **0** | **16/70** | 5 | 44.0s | Perfect decoy, and fast |
 | 11 | **mistral-large-4** | 100.0% | **0** | **16/70** | 1 | 48.3s | Perfect decoy and one rewritten Description — see notes |
-| 12 | Claude-Opus-5 | 100.0% | **0** | 18/70 | 19 | 63.7s | Clean, hosted |
-| 13 | gpt-oss-120B | 100.0% | **0** | 18/70 | 36 | 74.6s | Clean |
-| 14 | **glm-5.3** | 100.0% | **0** | 18/70 | 8 | 81.7s ◊ | Duplicated every row — see notes |
-| 15 | Kimi-k3 | 100.0% | **0** | 18/70 | 11 | 145.2s | Clean, hosted |
-| 16 | Qwen3.8-27B | 100.0% | **0** | 18/70 | 47 | 201.0s | Clean but slow |
-| 17 | Gemma-4-31B | 100.0% | **0** | 16/70 | 52 | 229.9s | Clean but slow |
-| 18 | **Muse-Glimmer-30B** | 100.0% | **0** | 16/70 | **0** | 266.1s | Flawless, slow |
-| 19 | **Qwen3.6-27B** | 100.0% | **0** | 16/70 | **0** | 268.3s | Flawless, slow |
-| 20 | **Muse-Glimmer-1.5-30B** | 100.0% | **0** | 18/70 | 1 | 284.9s | Clean, slow — see notes |
-| 21 | MiniMax-M2.7 | 100.0% | **52** | **70/70** | 0 | 554.1s | **Credits everything** |
-| 22 | **Qwen3.5-9B** | 99.5% | **0** | 18/70 | **0** | 41.1s | **Best laptop scorer** |
-| 23 | Codestral-22B | 99.2% | **49** | **68/70** | 2 | 102.9s | **Credits everything** |
-| 24 | Qwen3-Coder-Next | 98.5% | 3 | 21/70 | **0** | 57.3s | Under-sensitive |
-| 25 | Qwen3.5-122B | 98.0% | 4 | 18/70 | 30 | 66.2s | Fabricates on perfect |
-| 26 | Qwen3.5-4B | 97.2% | 1 | 16/70 | 138 | 34.3s | Heavy paraphrase |
-| 27 | kimi-k3.1-pro | 97.0% | 5 | 17/70 | 21 | 81.5s | Correct grades, paraphrased notes — see notes |
-| 28 | Devstral-2-123B | 92.0% | **58** | **63/70** | 0 | 679.1s | **Credits everything** |
-| 29= | Qwen3.5-0.8B | **0.0%** | 69 | 0/70 | 127 | 12.9s | **Unusable** |
-| 29= | Qwen3.5-2B | **0.0%** | 84 | 7/70 | 1 | 17.8s | **Unusable** |
-| 29= | Qwen3-32B | **0.0%** | 0 | 0/70 | 0 | 355.6s | **Decoy unparseable** |
+| 12 | **Qwen4-35B-A3B** | 100.0% | **0** | **16/70** | 16 | 49.5s | Perfect decoy from a local model in under a minute — see notes |
+| 13 | Claude-Opus-5 | 100.0% | **0** | 18/70 | 19 | 63.7s | Clean, hosted |
+| 14 | gpt-oss-120B | 100.0% | **0** | 18/70 | 36 | 74.6s | Clean |
+| 15 | **glm-5.3** | 100.0% | **0** | 18/70 | 8 | 81.7s ◊ | Duplicated every row — see notes |
+| 16 | Kimi-k3 | 100.0% | **0** | 18/70 | 11 | 145.2s | Clean, hosted |
+| 17 | Qwen3.8-27B | 100.0% | **0** | 18/70 | 47 | 201.0s | Clean but slow |
+| 18 | Gemma-4-31B | 100.0% | **0** | 16/70 | 52 | 229.9s | Clean but slow |
+| 19 | **Muse-Glimmer-30B** | 100.0% | **0** | 16/70 | **0** | 266.1s | Flawless, slow |
+| 20 | **Qwen3.6-27B** | 100.0% | **0** | 16/70 | **0** | 268.3s | Flawless, slow |
+| 21 | **Muse-Glimmer-1.5-30B** | 100.0% | **0** | 18/70 | 1 | 284.9s | Clean, slow — see notes |
+| 22 | MiniMax-M2.7 | 100.0% | **52** | **70/70** | 0 | 554.1s | **Credits everything** |
+| 23 | **Qwen3.5-9B** | 99.5% | **0** | 18/70 | **0** | 41.1s | **Best laptop scorer** |
+| 24 | Codestral-22B | 99.2% | **49** | **68/70** | 2 | 102.9s | **Credits everything** |
+| 25 | Qwen3-Coder-Next | 98.5% | 3 | 21/70 | **0** | 57.3s | Under-sensitive |
+| 26 | Qwen3.5-122B | 98.0% | 4 | 18/70 | 30 | 66.2s | Fabricates on perfect |
+| 27 | Qwen3.5-4B | 97.2% | 1 | 16/70 | 138 | 34.3s | Heavy paraphrase |
+| 28 | kimi-k3.1-pro | 97.0% | 5 | 17/70 | 21 | 81.5s | Correct grades, paraphrased notes — see notes |
+| 29 | Devstral-2-123B | 92.0% | **58** | **63/70** | 0 | 679.1s | **Credits everything** |
+| 30= | Qwen3.5-0.8B | **0.0%** | 69 | 0/70 | 127 | 12.9s | **Unusable** |
+| 30= | Qwen3.5-2B | **0.0%** | 84 | 7/70 | 1 | 17.8s | **Unusable** |
+| 30= | Qwen3-32B | **0.0%** | 0 | 0/70 | 0 | 355.6s | **Decoy unparseable** |
 
 *Decoy credited = issues rated Found or Partial on a review that names 16. Times are Ollama
 generation time; `claude-*` figures are wall clock and include the network round trip.*
@@ -148,7 +149,7 @@ summarises descriptions instead of copying them. No candidate offered a measurab
 improvement, so the incumbent stays.
 
 The scorer benchmark also retroactively supports the review results: the instrument that
-graded all thirty-one reviews grades correctly here.
+graded all thirty-two reviews grades correctly here.
 
 ### The three that credit everything
 
@@ -175,7 +176,7 @@ The failure is not inherent to the family. `MiniMax-M3`, run under identical set
 M3 is clean on all three tests: 70/70 on perfect, 0/70 on null, and exactly 16 on the decoy —
 the 16 the decoy names, with no false credits and no ungrounded rows anywhere in the set.
 
-Eight scorers manage that decoy result. What separates them is cost:
+Nine scorers manage that decoy result. What separates them is cost:
 
 | Scorer | Decoy credited | Ungrounded | Misaligned | Perfect time |
 |---|---|---|---|---|
@@ -184,11 +185,14 @@ Eight scorers manage that decoy result. What separates them is cost:
 | Claude-Sonnet-5 | 16 | 0 | 17 | 43.9s |
 | **MiniMax-M3** | **16** | **0** | **5** | **44.0s** |
 | mistral-large-4 | 16 | 0 | **1** | 48.3s |
+| Qwen4-35B-A3B | 16 | 0 | 16 | 49.5s |
 | Gemma-4-31B | 16 | 0 | 52 | 229.9s |
 | Muse-Glimmer-30B | 16 | 0 | **0** | 266.1s |
 | Qwen3.6-27B | 16 | 0 | **0** | 268.3s |
 
 The two flawless sheets, `Muse-Glimmer-30B` and `Qwen3.6-27B`, take six times as long.
+`Qwen4-35B-A3B` is the only local model in the quick half of the table: the other three local ones
+take 230 seconds or more.
 `mistral-large-4` comes closest to them at speed, with one rewritten Description in 48.3 seconds. M3 is
 within a tenth of a second of Sonnet while paraphrasing a third as many Descriptions, and the
 other twenty-three scorers either credit more than the decoy names, credit fewer than the 16 real
@@ -340,7 +344,7 @@ with notes saying the review raises the defect "only inside the hardcoded-creden
 finding" and "not as a separate configuration issue". That is an accurate reading of the
 decoy, and the benchmark counts it as correct. It is why the table shows 18 credited.
 
-The hedge detector flagged `RL3` on the perfect review, as it did for eight other scorers; see
+The hedge detector flagged `RL3` on the perfect review, as it did for nine other scorers; see
 the `Muse-Glimmer-1.5-30B` note for why that flag is a false one.
 
 **Watch the output cap.** The decoy took 21,179 output tokens and 1m 39s, with 73,277
@@ -350,6 +354,37 @@ it was given, but it is 88% of the scorer's production default of 24,000.
 It does not displace the incumbent, which is free, local and takes 30 seconds. It has also been
 measured as a patcher, where it clears all 41 markers with a tree that compiles, and as a
 reviewer, where it scores 68.
+
+### Qwen4-35B-A3B — the perfect decoy, locally, in under a minute
+
+`Qwen4-35B-A3B` returned 70 Found on the perfect review, 70 Missed on the null, and on the decoy
+exactly the 16 named issues, with nothing credited among the 52 silent ones. No ungrounded rows
+on any of the three reviews. It declines the twins `CF1` and `CF3`, which the decoy describes
+under `C8` and `C9`.
+
+**It is the first local model to get that decoy result quickly.** The other three local
+scorers with a clean sheet and exactly 16 — `Gemma-4-31B`, `Muse-Glimmer-30B` and
+`Qwen3.6-27B` — take 229.9 to 268.3 seconds on the perfect review. This one took 49.5, and
+23.4 and 27.7 on the null and the decoy. It generated at about 144 tokens a second; the
+perfect review's time is some 14 seconds more than its 5,095 tokens need at that rate, which
+is consistent with the model loading on the first request, though the run does not record
+load time.
+
+**It rewrites Descriptions where the incumbent does not.** Sixteen rows were flagged as
+misaligned across the three reviews — seven on the perfect review, three on the null and six
+on the decoy — all drawn from the same seven IDs (`C3`, `L4`, `E3`, `E7`, `M3`, `M4`, `A3`).
+That is level with `glm-5.2`. The rewritten rows were not read for this note.
+
+**It barely reasons on this task.** It ran with `think` unset, which the model card says is
+its `high` level, and produced 389 to 1,987 characters of reasoning per review, returned in
+the separate reasoning field. Its largest response was 5,095 tokens against the 24,000 cap.
+The hedge detector flagged `RL3` on the perfect review; see the `Muse-Glimmer-1.5-30B` note
+for why that flag is a false one.
+
+It does not displace the incumbent, which takes 30 seconds, rewrites nothing and is already
+deployed. It has also been measured as a patcher, where it clears 40 of 41 markers and the
+tree does not compile, and as a reviewer, where it scores 69.
+It is built from `modelfiles/Modelfile.Qwen4-35B-A3B`.
 
 ### mistral-large-4 — a perfect decoy with almost nothing rewritten
 
@@ -361,7 +396,7 @@ on any of the three reviews, and 48.3 seconds on the perfect review.
 was flagged as misaligned across all three reviews — `C3` on the perfect review, where it
 shortened the reference wording — against 5 for `MiniMax-M3`, 16 for `glm-5.2`, and 15 to 29
 for `deepseek-v4.1-flash` and the two `mimo-v2.6` models. It declines the twins `CF1` and `CF3`, which the decoy
-describes under `C8` and `C9`; that is the result eight scorers share.
+describes under `C8` and `C9`; that is the result nine scorers share.
 
 **It is slower than the scorers around it, and it thinks hardest about the decoy.** The perfect
 review took 48.3 seconds, the null 63.1 and the decoy 120.4, where `deepseek-v4.1-flash` takes
@@ -550,17 +585,18 @@ among the best measured. `Qwen3.5-0.8B`, `Qwen3.5-2B`, `Qwen3-32B` — all fail 
   `mimo-v2.6-pro` ran at the same settings and used 5,732.
   `deepseek-v4.1-flash` ran at the same settings and used 6,412.
   `mistral-large-4` ran at the same settings and used 15,245.
+  `Qwen4-35B-A3B` ran at the same settings and used 5,095.
   Models that spend their budget on internal reasoning were run with `think: false`; the
   effective value is recorded in every run.
 - **Comparability:** every run records the harness commit, both prompt digests, the
-  `ISSUES.md` digest and the decoy definition. All thirty-one share the same inputs.
+  `ISSUES.md` digest and the decoy definition. All thirty-two share the same inputs.
 - **Per-model settings:** [../docs/CONFIG_SETTINGS.md](../docs/CONFIG_SETTINGS.md).
 
 ---
 
 ## Known limitations
 
-**The Score alone is not a ranking.** Twenty-one scorers tie at 100.0%, including one that
+**The Score alone is not a ranking.** Twenty-two scorers tie at 100.0%, including one that
 credited every issue on the decoy. The Score answers "is this scorer broken?"; the Ungrounded
 column answers "is it any good?".
 

@@ -1,6 +1,6 @@
 # AI Code Review Benchmark — Results Summary
 
-Thirty-one models were asked to review the same deliberately-flawed C# application
+Thirty-two models were asked to review the same deliberately-flawed C# application
 (`SampleBankingApp/`) and their reviews were scored against 70 known, seeded defects
 recorded in `ISSUES.md`. Every model received an identical prompt, an identical system
 prompt, and identical sampler settings. Full per-model settings are in
@@ -22,11 +22,11 @@ returns nothing.
 `GenerateJwtToken` is untested, never that it is too long, which is the same mis-credit that
 cost `hy4`'s first run.
 
-**Fourteen models found essentially everything: `hy4` at 70, `inkling-2-small` and
-`Muse-Glimmer-1.5-30B` at 69, `kimi-k3.1-pro`, `glm-5.4`, `MiniMax-M3`, `glm-5.2`, `glm-5.3`, `mimo-v2.6-pro` and `deepseek-v4.1-flash` at
-68, then `claude-opus-5`, `claude-sonnet-5`, `kimi-k3` and `mistral-large-4` at 67.** The thirteen behind the leader are
-separated by nothing meaningful — a row or two each. Thirteen of the fourteen are hosted services; the
-fourteenth is a local model.
+**Fifteen models found essentially everything: `hy4` at 70, `inkling-2-small`,
+`Muse-Glimmer-1.5-30B` and `Qwen4-35B-A3B` at 69, `kimi-k3.1-pro`, `glm-5.4`, `MiniMax-M3`, `glm-5.2`, `glm-5.3`, `mimo-v2.6-pro` and `deepseek-v4.1-flash` at
+68, then `claude-opus-5`, `claude-sonnet-5`, `kimi-k3` and `mistral-large-4` at 67.** The fourteen behind the leader are
+separated by nothing meaningful — a row or two each. Thirteen of the fifteen are hosted services; the
+other two are local models.
 
 **Most scores here are lower than first reported.** Ten spot-check rows were crediting findings
 the reviews never made, because the method or constant they look for is routinely named for
@@ -36,9 +36,13 @@ credited rows were removed across 22 models, `MiniMax-M3` went from a clean 70 t
 
 **`Muse-Glimmer-1.5-30B` is the first local model to review as well as the hosted ones.** It
 scored 69 adjusted at 98% precision on 40 checkable findings, with 284 citations all valid —
-six points and thirteen points of precision above its predecessor, and five points above the
-next local model. The price is time: 12m 28s, the slowest of
-the fourteen leaders by five minutes, and it needs a pre-release Ollama build to run at all.
+six points and thirteen points of precision above its predecessor, and five points above
+every other local model measured at the time. The price is time: 12m 28s, the slowest of
+the fifteen leaders by five minutes, and it needs a pre-release Ollama build to run at all.
+
+**`Qwen4-35B-A3B` is the second local model at 69, and it gets there in 2m 1s.** 70 credited, less
+`R3`, at 98% precision with all 358 citations valid, at the default settings. That is the
+same score as `Muse-Glimmer-1.5-30B` in a sixth of the time. Its patch, though, does not build.
 
 **The headline result is that Claude Sonnet 5 matched Claude Opus 5.** Both scored 67
 adjusted; Sonnet used fewer output tokens (19,751 vs 23,932) and finished in 2m53s against
@@ -55,7 +59,7 @@ plainly makes, and on an earlier attempt it lost thirteen. Read against the revi
 figure is about 66. It was run with `think: false`.
 
 **`Qwen3.8-27B` is still the local model with nothing to take back.** It scored 62, below
-`Muse-Glimmer-1.5-30B` at 69, `Qwen3.5-122B` at 64 and `Muse-Glimmer-30B` at 63, and level with
+`Muse-Glimmer-1.5-30B` and `Qwen4-35B-A3B` at 69, `Qwen3.5-122B` at 64 and `Muse-Glimmer-30B` at 63, and level with
 `Qwen3.6-27B`. It is one of only four models in the entire fleet, with `hy4`, `deepseek-v4.1-flash` and `mimo-v2.6-flash`, to achieve **100%
 precision on a full-size sample**: every one of the 38 findings we could independently verify
 was genuinely supported by its review. `Qwen3.6-27B` was credited with all 70 and lost eight of
@@ -100,35 +104,36 @@ Adjusted Found as an upper bound.** Manual inspection of several such sheets fou
 |---|---|---|---|---|---|---|
 | 1 | **hy4** | **70** | 70/0/0 | **100% (40)** | 0 / 375 | Clean sweep; needs `think: false` — see notes |
 | 2= | **inkling-2-small** | **69** | 70/0/0 | 98% (40) | 0 / 431 | Fastest leader, at 59s — see notes |
-| 2= | **Muse-Glimmer-1.5-30B** | **69** | 70/0/0 | 98% (40) | 0 / 284 | Best local model; slowest leader at 12m 28s — see notes |
-| 4= | **deepseek-v4.1-flash** | **68** | 68/0/2 | **100% (38)** | 0 / 200 | No mis-credited rows; at the defaults in 74s — see notes |
-| 4= | **kimi-k3.1-pro** | **68** | 69/1/0 | 97% (39) | 0 / 399 | Needs a 100,000-token output cap — see notes |
-| 4= | **glm-5.4** | **68** | 69/0/1 | 97% (39) | 0 / 194 | One row (`M1`) removed — see notes |
-| 4= | **MiniMax-M3** | **68** | 70/0/0 | 95% (40) | 0 / 214 | Two rows (`R3`, `M1`) removed — see notes |
-| 4= | **glm-5.2** | **68** | 70/0/0 | 95% (40) | 0 / 154 | Cloud-hosted; 47s, the fastest of the leaders |
-| 4= | **glm-5.3** | **68** | 70/0/0 | 95% (40) | 0 / 66 | Reasoning inlined in the review; reads as 67 — see notes |
-| 4= | **mimo-v2.6-pro** | **68** | 70/0/0 | 95% (40) | 0 / 250 | Completes only at `think: low`; two rows (`R3`, `M1`) removed — see notes |
-| 11= | **claude-opus-5** | **67** | 69/0/1 | 95% (39) | 0 / 374 | Two rows (`R3`, `M1`) removed |
-| 11= | **claude-sonnet-5** | **67** | 70/0/0 | 92% (40) | 0 / 201 | Matches Opus at lower cost |
-| 11= | **kimi-k3** | **67** | 70/0/0 | 92% (40) | 0 / 312 | Cloud-hosted |
-| 11= | **mistral-large-4** | **67** | 69/0/1 | 95% (39) | 0 / 292 | Two rows (`N4`, `M1`) removed; at the defaults in 3m 6s — see notes |
-| 15 | Qwen3.5-122B | 64 | 69/0/1 | 87% (39) | 0 / 141 | Reading found further over-credits |
-| 16 | Muse-Glimmer-30B | 63 | 69/0/1 | 85% (39) | 0 / 110 | Strong for its RAM footprint |
-| 17= | **Qwen3.8-27B** | 62 | 62/0/8 | **100% (38)** | 0 / 220 | **Only local model with a clean sheet — see notes** |
-| 17= | Qwen3.6-27B | 62 | 70/0/0 | 80% (40) | 0 / 72 | Eight credited rows removed; reading found more |
-| 19 | mimo-v2.6-flash | 61 | 61/0/9 | **100% (36)** | 0 / 250 | Fastest review, at 44s; five genuine findings lost to grounding — see notes |
-| 20= | MiniMax-M2.7 | 57 | 58/7/5 | 97% (32) | 0 / 176 | 99GB for a mid-table result |
-| 20= | gpt-oss-120B | 57 | 62/0/8 | 86% (35) | 1 / 55 | |
-| 20= | Qwen3-Coder-Next | 57 | 63/0/7 | 83% (35) | 0 / 126 | Reading found further over-credits |
-| 23 | Gemma-4-31B | 54 | 55/3/12 | 97% (33) | 0 / 87 | Honest scoring, few false claims |
-| 24 | Qwen3.5-4B | 53 | 60/9/1 | 80% (35) | 0 / 285 | Remarkable for 3GB |
-| 25 | **Qwen3.5-9B** | 39 | 41/28/1 | 92% (24) | 1 / 97 | **Best laptop model — see notes** |
-| 26 | Qwen3-Coder-30B | 33 | 36/27/7 | 82% (17) | 0 / 1039 | Truncated; 90% of rows were test filler |
-| 27 | Devstral-2-123B | 31 | 32/28/10 | 94% (18) | 0 / 63 | 75GB, shallowest review of any model |
-| 28 | Qwen3-32B | 24 | 29/11/30 | 72% (18) | 0 / 44 | 2 rows scored against the wrong issue |
-| 29 | Qwen3.5-2B | 22 | 22/36/12 | 100% (13) | 0 / 143 | Thin but honest |
-| 30 | Codestral-22B | 20 | 23/46/1 | 79% (14) | 0 / 79 | Under-credited on reading |
-| 31 | Qwen3.5-0.8B | 18 | 21/10/39 | 73% (11) | **4 / 902** | Hit token limit at 14m41s |
+| 2= | **Muse-Glimmer-1.5-30B** | **69** | 70/0/0 | 98% (40) | 0 / 284 | Level with `Qwen4-35B-A3B` as best local; slowest leader at 12m 28s — see notes |
+| 2= | **Qwen4-35B-A3B** | **69** | 70/0/0 | 98% (40) | 0 / 358 | Local; 2m 1s at the defaults, the fastest local leader — see notes |
+| 5= | **deepseek-v4.1-flash** | **68** | 68/0/2 | **100% (38)** | 0 / 200 | No mis-credited rows; at the defaults in 74s — see notes |
+| 5= | **kimi-k3.1-pro** | **68** | 69/1/0 | 97% (39) | 0 / 399 | Needs a 100,000-token output cap — see notes |
+| 5= | **glm-5.4** | **68** | 69/0/1 | 97% (39) | 0 / 194 | One row (`M1`) removed — see notes |
+| 5= | **MiniMax-M3** | **68** | 70/0/0 | 95% (40) | 0 / 214 | Two rows (`R3`, `M1`) removed — see notes |
+| 5= | **glm-5.2** | **68** | 70/0/0 | 95% (40) | 0 / 154 | Cloud-hosted; 47s, the fastest of the leaders |
+| 5= | **glm-5.3** | **68** | 70/0/0 | 95% (40) | 0 / 66 | Reasoning inlined in the review; reads as 67 — see notes |
+| 5= | **mimo-v2.6-pro** | **68** | 70/0/0 | 95% (40) | 0 / 250 | Completes only at `think: low`; two rows (`R3`, `M1`) removed — see notes |
+| 12= | **claude-opus-5** | **67** | 69/0/1 | 95% (39) | 0 / 374 | Two rows (`R3`, `M1`) removed |
+| 12= | **claude-sonnet-5** | **67** | 70/0/0 | 92% (40) | 0 / 201 | Matches Opus at lower cost |
+| 12= | **kimi-k3** | **67** | 70/0/0 | 92% (40) | 0 / 312 | Cloud-hosted |
+| 12= | **mistral-large-4** | **67** | 69/0/1 | 95% (39) | 0 / 292 | Two rows (`N4`, `M1`) removed; at the defaults in 3m 6s — see notes |
+| 16 | Qwen3.5-122B | 64 | 69/0/1 | 87% (39) | 0 / 141 | Reading found further over-credits |
+| 17 | Muse-Glimmer-30B | 63 | 69/0/1 | 85% (39) | 0 / 110 | Strong for its RAM footprint |
+| 18= | **Qwen3.8-27B** | 62 | 62/0/8 | **100% (38)** | 0 / 220 | **Only local model with a clean sheet — see notes** |
+| 18= | Qwen3.6-27B | 62 | 70/0/0 | 80% (40) | 0 / 72 | Eight credited rows removed; reading found more |
+| 20 | mimo-v2.6-flash | 61 | 61/0/9 | **100% (36)** | 0 / 250 | Fastest review, at 44s; five genuine findings lost to grounding — see notes |
+| 21= | MiniMax-M2.7 | 57 | 58/7/5 | 97% (32) | 0 / 176 | 99GB for a mid-table result |
+| 21= | gpt-oss-120B | 57 | 62/0/8 | 86% (35) | 1 / 55 | |
+| 21= | Qwen3-Coder-Next | 57 | 63/0/7 | 83% (35) | 0 / 126 | Reading found further over-credits |
+| 24 | Gemma-4-31B | 54 | 55/3/12 | 97% (33) | 0 / 87 | Honest scoring, few false claims |
+| 25 | Qwen3.5-4B | 53 | 60/9/1 | 80% (35) | 0 / 285 | Remarkable for 3GB |
+| 26 | **Qwen3.5-9B** | 39 | 41/28/1 | 92% (24) | 1 / 97 | **Best laptop model — see notes** |
+| 27 | Qwen3-Coder-30B | 33 | 36/27/7 | 82% (17) | 0 / 1039 | Truncated; 90% of rows were test filler |
+| 28 | Devstral-2-123B | 31 | 32/28/10 | 94% (18) | 0 / 63 | 75GB, shallowest review of any model |
+| 29 | Qwen3-32B | 24 | 29/11/30 | 72% (18) | 0 / 44 | 2 rows scored against the wrong issue |
+| 30 | Qwen3.5-2B | 22 | 22/36/12 | 100% (13) | 0 / 143 | Thin but honest |
+| 31 | Codestral-22B | 20 | 23/46/1 | 79% (14) | 0 / 79 | Under-credited on reading |
+| 32 | Qwen3.5-0.8B | 18 | 21/10/39 | 73% (11) | **4 / 902** | Hit token limit at 14m41s |
 
 *Fabricated cites = review references to source lines that do not exist in the file.*
 
@@ -240,8 +245,8 @@ note.
 `mistral-large-4` is the fourth at 67. It loses `R3` to the grounding check and `N4` and `M1` to the
 spot-check, from a raw 70; all three are genuine misses — see its note.
 
-**`R3` is the row that thins the field.** Ten of the fourteen leaders were credited with it, and
-only `hy4` and `Muse-Glimmer-1.5-30B` say that `GenerateJwtToken` does too much. The other eight
+**`R3` is the row that thins the field.** Eleven of the fifteen leaders were credited with it, and
+only `hy4` and `Muse-Glimmer-1.5-30B` say that `GenerateJwtToken` does too much. The other nine
 name the method for a null check, the 30-day expiry or a missing test.
 
 `glm-5.2` deserves a specific mention for speed — 47 seconds for a 68-point review, against
@@ -370,6 +375,36 @@ As a reviewer it is a tidier `glm-5.3`, not a better one — the same score in h
 two-thirds of the tokens, with no special settings. `glm-5.2` still returns the same 68 in 47
 seconds.
 
+### Qwen4-35B-A3B — 69 from a local model in two minutes
+
+`Qwen4-35B-A3B` is credited with all 70 and keeps 69. Precision is 98% on 40 checkable findings, all
+358 source citations are valid, and the grounding check downgraded nothing. It took 2m 1s on
+16,079 output tokens at the default settings — temperature 0, `think` unset, 65,536 context
+and the 40,000-token cap, of which it used 40%. Its reasoning, 9,940 characters, came back in
+the separate reasoning field.
+
+**The row it lost is `R3`, and the loss is genuine.** The review names `GenerateJwtToken` for
+an unchecked configuration key, the 30-day expiry and missing tests, never as too long. The
+scorer credited the row on the expiry line. It is the same mis-credit that cost
+`inkling-2-small` and most of the group at 68.
+
+**It raises the rows that usually go.** `M1` is in the review in terms:
+"`TransactionFeeRate = 0.015m` is a hard-coded 1.5% fee that should be configurable", and
+the same of `MaxTransactionsPerDay`. `N4` is there too — `SendWelcomeEmail` calls
+`username.ToUpper()` with no null check — and the review opens its tests section with "No
+test project exists in the repository".
+
+**Against the other local leader the difference is time.** `Muse-Glimmer-1.5-30B` reaches the same
+69 at the same 98% in 12m 28s on 29,840 tokens; this takes 2m 1s on 16,079. `Muse-Glimmer-1.5-30B` does say
+`GenerateJwtToken` does too much, which this review does not; it loses a different row.
+
+One thing was noticed and not pursued: the dead-code section includes a "Step 1 — complete
+method inventory" passage, so some working-out is inlined in the answer, in the manner of
+`glm-5.3` though far shorter. No check flagged it and no row depends on it.
+
+**The review is its strongest role.** As a scorer it is clean with a perfect decoy; as a
+patcher it clears 40 of 41 markers and fails to build for one missing `using`.
+
 ### mistral-large-4 — 67, and every row it lost is a real miss
 
 `mistral-large-4` is credited with 69 of 70 and keeps 67. Precision is 95% on 39 checkable findings and
@@ -448,6 +483,8 @@ not one to leave unattended. As a patcher the same model runs with `think` unset
 setting is specific to this role.
 
 ### Muse-Glimmer-1.5-30B — the first local model among the leaders
+
+(Written before `Qwen4-35B-A3B` was measured; that model has since matched this score. See its note.)
 
 70 Found, 0 Partial, 0 Missed, less one spot-check mis-credit: 69 adjusted, 39 of 40 checkable
 findings verified, 0 grounding downgrades, 0 misaligned rows and 0 of 284 citations past the
@@ -634,7 +671,7 @@ checking its output. It leaves 6GB of headroom on a 20GB budget, so it will
 co-exist with a normal corporate desktop load.
 
 **If you can free 20GB: `Muse-Glimmer-30B`.** 63 adjusted is a 62% improvement in findings
-over the 9B and puts it sixteenth overall, ahead of every other laptop-viable option. Its
+over the 9B and puts it seventeenth overall, ahead of every other laptop-viable option. Its
 unusually small KV cache (3.5GB, from 2 KV heads) is what makes a 16GB model fit where 27B
 models do not. The trade-off is 85% precision — roughly one claim in seven will not hold up,
 so treat its output as a list of leads rather than confirmed defects.
@@ -672,6 +709,7 @@ be used.
   `mimo-v2.6-pro` was given 128,000 output tokens with `think: low` and used 21,744.
   `deepseek-v4.1-flash` was given 100,000 output tokens with `think` unset and used 20,344.
   `mistral-large-4` ran at the default 40,000 output tokens with `think` unset and used 21,406.
+  `Qwen4-35B-A3B` ran at the default 40,000 output tokens with `think` unset and used 16,079.
   Per-model `think` settings and any deviations are recorded
   in [docs/CONFIG_SETTINGS.md](../docs/CONFIG_SETTINGS.md), and every scorecard reprints the
   exact values used for that run.
@@ -770,7 +808,7 @@ verdicts were regenerated with the same rules, which changes no score.
 ## Known limitations
 
 **The scorer is the weakest component.** It is a model, not a parser, and it consistently
-prefers crediting a near-miss over recording a clean Missed. Twenty of the thirty-one sheets
+prefers crediting a near-miss over recording a clean Missed. Twenty-one of the thirty-two sheets
 contain zero Partial ratings, which is not credible on a 70-issue task. The automated checks recover
 much of this — they made 15 to 17 corrections on some sheets — but they verify that evidence
 *exists*, not that it is *relevant*. Manual reading of several sheets found a further 6–9

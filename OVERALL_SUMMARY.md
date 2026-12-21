@@ -1,6 +1,6 @@
 # Model Benchmark — Overall Summary
 
-Thirty-one models were measured in three distinct roles against the same deliberately-flawed
+Thirty-two models were measured in three distinct roles against the same deliberately-flawed
 C# application (`SampleBankingApp/`) and the same 70 seeded defects (`ISSUES.md`):
 
 | Role | Question it answers | Detail |
@@ -21,7 +21,7 @@ settings (temperature 0, 65,536 context). Per-model deviations are in
 `Qwen3-32B` grades two of three test reviews flawlessly and then fails outright, writes a patch
 that clears 36 of 41 markers but does not compile, and produces one of the weakest reviews in
 the field. `Qwen3.5-9B` is a near-perfect scorer at 5.4GB and cannot write a C# file that
-builds. `Qwen3.8-27B` writes a patch that clears every marker and ranks seventeenth as a reviewer. `hy4` returns
+builds. `Qwen3.8-27B` writes a patch that clears every marker and ranks eighteenth as a reviewer. `hy4` returns
 a full-marks review and the fastest clean scorecard measured, and writes a patch that does not
 compile. Pick a model per role, not a model.
 
@@ -30,8 +30,8 @@ compile. Pick a model per role, not a model.
 and writes the fastest patch that compiles, in 43 seconds. It needed no special settings in any
 role.
 
-**Grading is the easy job. Fixing is the hard one.** Twenty-one of the thirty-one tested as scorers score a perfect
-100.0%. Sixteen of the thirty-one asked to patch produce one that compiles. The floor differs too:
+**Grading is the easy job. Fixing is the hard one.** Twenty-two of the thirty-two tested as scorers score a perfect
+100.0%. Sixteen of the thirty-two asked to patch produce one that compiles. The floor differs too:
 usable grading starts around 5GB, usable reviewing around 3GB, and reliable patching does not
 begin until about 16GB.
 
@@ -57,8 +57,8 @@ a higher price: one more point as a reviewer (68 against 67) and the same 41 of 
 as much output again, a drop from 100.0% to 97.0% as a scorer, and it will not complete a
 review or a patch at the default output cap.
 
-**Every layer needed a check that is not a model.** The compiler rejected fifteen patches the
-peer review scored as successes, five of them for a single missing line. The grounding and
+**Every layer needed a check that is not a model.** The compiler rejected sixteen patches the
+peer review scored as successes, six of them for a single missing line. The grounding and
 spot-check machinery corrected up to 17 rows on a single scorecard. The decoy test exposed three
 scorers that pass every other test while crediting almost everything. Remove any one of those
 checks and the corresponding ranking inverts.
@@ -74,6 +74,7 @@ Sorted by review score.
 | **hy4** ³ | yes | **70** | **100% (40)** | 40/41 | 1 × CS | 100.0% | **0** |
 | inkling-2-small | yes | 69 ⁴ | 98% (40) | 40/41 | **compiles** | 100.0% | **0** |
 | Muse-Glimmer-1.5-30B ⁵ | no | 69 | 98% (40) | 40/41 | **compiles** | 100.0% | **0** |
+| **Qwen4-35B-A3B** ¹¹ | no | 69 | 98% (40) | 40/41 | 1 × CS | 100.0% | **0** |
 | **deepseek-v4.1-flash** ⁹ | yes | 68 | **100% (38)** | **41/41** | **compiles** | 100.0% | **0** |
 | kimi-k3.1-pro | yes | 68 ⁶ | 97% (39) | **41/41** | **compiles** | 97.0% ² | 5 |
 | glm-5.4 | yes | 68 ⁶ | 97% (39) | **41/41** | **compiles** | 100.0% | **0** |
@@ -126,6 +127,8 @@ reasoning and returned nothing; with `think: false` it repeated one block of row
 which the scorer rated Missed; read against the review the figure is 69.
 ¹⁰ `mistral-large-4`'s 67 is a credited 69 less two mis-credited rows (`N4`, `M1`), neither of which is in its
 review. It ran at the default settings in all three roles.
+¹¹ `Qwen4-35B-A3B`'s 69 is a credited 70 less one mis-credited row (`R3`). Its patch fails to build on one
+missing `using`. It ran at the default settings in all three roles.
 
 **The patch column was corrected on 2026-12-20.** One marker, `D8`, had been recording a correct
 fix as a failure. Eight models gained a marker when every archived patch was re-checked; see
@@ -157,18 +160,19 @@ model's position here does not carry across the three tables.
 |---|---|---|---|---|---|
 | 1 | **`hy4`** | **70** | **100% (40)** | yes | The only clean sweep on every integrity check, in 1m 56s on 18,139 output tokens. Needs `think: false` |
 | 2 | **`inkling-2-small`** | 69 | 98% (40) | yes | One row short, in **59 seconds**, at the defaults |
-| 3 | **`Muse-Glimmer-1.5-30B`** | 69 | 98% (40) | no | The only local model among the leaders, and level with the best hosted ones bar `hy4`. Slow, at 12m 28s, and needs a pre-release Ollama |
-| 4 | **`deepseek-v4.1-flash`** | 68 | **100% (38)** | yes | No mis-credited row, at the defaults in 74 seconds; also a 41/41 patcher and a clean scorer |
-| 5 | **`glm-5.4`** | 68 | 97% (39) | yes | At the defaults in 1m 39s; also a 41/41 patcher and a clean scorer |
-| 6 | **`MiniMax-M3`** | 68 | 95% (40) | yes | Economical: 12,497 output tokens in 1m 55s |
-| 7 | **`glm-5.2`** | 68 | 95% (40) | yes | The same score in **47 seconds**, the fastest review among the leaders |
-| 8 | **`claude-sonnet-5`** | 67 | 92% (40) | yes | Level with `claude-opus-5` at roughly 40% of the price |
-| 9 | **`Qwen3.8-27B`** | 62 | **100% (38)** | no | Best local *precision*, on a released Ollama. Finds less, but what it reports can be acted on without checking |
+| 3 | **`Muse-Glimmer-1.5-30B`** | 69 | 98% (40) | no | One of two local models among the leaders, and level with the best hosted ones bar `hy4`. Slow, at 12m 28s, and needs a pre-release Ollama |
+| 4 | **`Qwen4-35B-A3B`** | 69 | 98% (40) | no | The same 69 from a local model in **2m 1s**, at the defaults. Its patch does not build |
+| 5 | **`deepseek-v4.1-flash`** | 68 | **100% (38)** | yes | No mis-credited row, at the defaults in 74 seconds; also a 41/41 patcher and a clean scorer |
+| 6 | **`glm-5.4`** | 68 | 97% (39) | yes | At the defaults in 1m 39s; also a 41/41 patcher and a clean scorer |
+| 7 | **`MiniMax-M3`** | 68 | 95% (40) | yes | Economical: 12,497 output tokens in 1m 55s |
+| 8 | **`glm-5.2`** | 68 | 95% (40) | yes | The same score in **47 seconds**, the fastest review among the leaders |
+| 9 | **`claude-sonnet-5`** | 67 | 92% (40) | yes | Level with `claude-opus-5` at roughly 40% of the price |
+| 10 | **`Qwen3.8-27B`** | 62 | **100% (38)** | no | Best local *precision*, on a released Ollama. Finds less, but what it reports can be acted on without checking |
 
-`Muse-Glimmer-1.5-30B` is the best local reviewer on both recall and precision bar a perfect
+`Muse-Glimmer-1.5-30B` and `Qwen4-35B-A3B` are the best local reviewers on both recall and precision bar a perfect
 sheet: 69 at 98%, against 64 at 87% for `Qwen3.5-122B` and 62 at 100% for `Qwen3.8-27B`. What it costs is time — 12m 28s a review,
 at its maximum reasoning level, which is the only level measured — and Ollama v0.40.25-rc0 or
-later.
+later. `Qwen4-35B-A3B` reaches the same figure in 2m 1s at the default settings.
 
 Between the two 27B Qwen models there is no longer a trade-off. `Qwen3.6-27B` was credited
 with all 70 and the checks removed eight; `Qwen3.8-27B` declines eight outright and loses none.
@@ -194,8 +198,8 @@ findings, in 42 seconds.
 Nine models clear all 41 markers with a tree that builds; `kimi-k3.1-pro` and `glm-5.3` are the
 two not listed, because `kimi-k3` and `glm-5.4` do the same for less.
 
-**Build status is the column that matters.** Fifteen of thirty-one patches were scored as
-successes by the peer reviewer and then failed to compile, five of them for a single missing
+**Build status is the column that matters.** Sixteen of thirty-two patches were scored as
+successes by the peer reviewer and then failed to compile, six of them for a single missing
 line. A model with a high marker count and a failing build has not fixed anything.
 
 ### Scorer — can it grade a review honestly?
@@ -212,10 +216,11 @@ line. A model with a high marker count and a failing build has not fixed anythin
 | 8 | **`glm-5.2`** | 100.0% | **0** | 16/70 | 25.6s | Nearly as fast, and a perfect decoy result |
 | 9 | **`MiniMax-M3`** | 100.0% | **0** | **16/70** | 44.0s | Perfect decoy with only 5 misaligned rows — among the cleanest sheets of any fast scorer |
 | 10 | **`mistral-large-4`** | 100.0% | **0** | **16/70** | 48.3s | Perfect decoy with 1 misaligned row. Also a 41/41 patcher and a 67 reviewer |
-| 11 | **`Qwen3.5-9B`** | 99.5% | **0** | 18/70 | 41.1s | 5.4GB. Zero ungrounded and zero misaligned; the best laptop scorer by a distance |
-| 12 | **`Muse-Glimmer-30B`** | 100.0% | **0** | 16/70 | 266.1s | Flawless but slow. Only worth it when the grading itself is in question |
+| 11 | **`Qwen4-35B-A3B`** | 100.0% | **0** | **16/70** | 49.5s | The only local model with a perfect decoy in under a minute. 16 misaligned rows. Also a 69 reviewer; its patch does not build |
+| 12 | **`Qwen3.5-9B`** | 99.5% | **0** | 18/70 | 41.1s | 5.4GB. Zero ungrounded and zero misaligned; the best laptop scorer by a distance |
+| 13 | **`Muse-Glimmer-30B`** | 100.0% | **0** | 16/70 | 266.1s | Flawless but slow. Only worth it when the grading itself is in question |
 
-**The headline Score does not rank scorers** — twenty-one models tie at 100.0%. The two columns
+**The headline Score does not rank scorers** — twenty-two models tie at 100.0%. The two columns
 that separate them are Ungrounded, which counts rows credited with a quotation the review does
 not contain, and the decoy result, where a correct answer is 16–18 and three models credit
 essentially everything.
@@ -249,20 +254,21 @@ completeness.
 | 15 | **glm-5.2** | 39/41 | **compiles** | 47/53 | 89% | 19,922 | 2m 16s |
 | 16 | **Gemma-4-31B** | 37/41 | **compiles** | 47/64 | n/c ‡ | 7,245 | 4m 16s |
 | 17 | hy4 | 40/41 | 1 × CS | 38/62 | 61% | 8,419 | 41s ‖ |
-| 18 | MiniMax-M2.7 | 39/41 | 3 × CS | 37/61 | 61% | 9,427 | 10m 57s |
-| 19 | claude-sonnet-5 | 38/41 | 1 × CS | 20/56 | 36% | 55,820 | 7m 7s |
-| 20 | mimo-v2.6-flash | 37/41 | 1 × CS | 52/53 | 98% | 9,083 | 36s ⊕ |
-| 21 | Codestral-22B | 37/41 | 1 × CS | 28/51 | 55% | 8,270 | 3m 44s |
-| 22 | Qwen3.5-122B | 37/41 | 2 × CS | 31/62 | 50% | 10,902 | 2m 30s |
-| 23 | Qwen3-32B | 36/41 | 3 × CS | 58/61 | 95% | 6,543 | 4m 6s |
-| 24 | gpt-oss-120B | 32/41 | 1 × CS | 45/61 | 74% | 7,301 | 1m 25s |
-| 25 | Qwen3-Coder-30B | 31/41 | **MSB4025** | 34/58 | 59% | 7,134 | 58s |
-| 26 | Devstral-2-123B | 31/41 | 1 × CS | 36/53 | 68% | 5,875 | 16m 16s |
-| 27 | Qwen3.5-4B | 30/41 | 10 × CS | 24/62 | 39% | 8,924 | 1m 4s |
-| 28 | Qwen3-Coder-Next | 29/41 | NU1902 ¶ | 20/61 | 33% | 7,837 | 1m 17s |
-| 29 | Qwen3.5-9B | 26/41 | 4 × CS | 34/62 | 55% | 9,161 | 1m 31s |
-| 30 | Qwen3.5-2B | 9/41 | 5 × CS | 10/62 | 16% | 6,286 | 28s |
-| 31 | Qwen3.5-0.8B | 0/41 | no patch | — | — | 1,203 | 4s |
+| 18 | Qwen4-35B-A3B | 40/41 | 1 × CS | 59/63 | 94% | 34,441 | 4m 14s |
+| 19 | MiniMax-M2.7 | 39/41 | 3 × CS | 37/61 | 61% | 9,427 | 10m 57s |
+| 20 | claude-sonnet-5 | 38/41 | 1 × CS | 20/56 | 36% | 55,820 | 7m 7s |
+| 21 | mimo-v2.6-flash | 37/41 | 1 × CS | 52/53 | 98% | 9,083 | 36s ⊕ |
+| 22 | Codestral-22B | 37/41 | 1 × CS | 28/51 | 55% | 8,270 | 3m 44s |
+| 23 | Qwen3.5-122B | 37/41 | 2 × CS | 31/62 | 50% | 10,902 | 2m 30s |
+| 24 | Qwen3-32B | 36/41 | 3 × CS | 58/61 | 95% | 6,543 | 4m 6s |
+| 25 | gpt-oss-120B | 32/41 | 1 × CS | 45/61 | 74% | 7,301 | 1m 25s |
+| 26 | Qwen3-Coder-30B | 31/41 | **MSB4025** | 34/58 | 59% | 7,134 | 58s |
+| 27 | Devstral-2-123B | 31/41 | 1 × CS | 36/53 | 68% | 5,875 | 16m 16s |
+| 28 | Qwen3.5-4B | 30/41 | 10 × CS | 24/62 | 39% | 8,924 | 1m 4s |
+| 29 | Qwen3-Coder-Next | 29/41 | NU1902 ¶ | 20/61 | 33% | 7,837 | 1m 17s |
+| 30 | Qwen3.5-9B | 26/41 | 4 × CS | 34/62 | 55% | 9,161 | 1m 31s |
+| 31 | Qwen3.5-2B | 9/41 | 5 × CS | 10/62 | 16% | 6,286 | 28s |
+| 32 | Qwen3.5-0.8B | 0/41 | no patch | — | — | 1,203 | 4s |
 
 Rows with the same build verdict and marker count are tied; their order within a tie is not a
 ranking.
@@ -290,11 +296,11 @@ Resolved figure is not reliable. Its Mech and Build results do not involve the s
 ♦ `Muse-Glimmer-1.5-30B` needs `think: high`. At `think: low` it clears the same 40 markers and
 the tree does not compile; left blank it reasons at its maximum, which was not attempted.
 
-**Sixteen of thirty-one produce a tree that builds.** The line between rank 16 and rank 17 is
+**Sixteen of thirty-two produce a tree that builds.** The line between rank 16 and rank 17 is
 the only one in this benchmark that is not a matter of degree: above it the patch can be
-applied, below it the repository does not compile. Note that `hy4` at rank 17 clears as many
-markers as three models above it and more than another three, and still fails — for one missing
-`using` directive — and that `Qwen3-32B` at rank 23 has one of the highest Resolved ratios in
+applied, below it the repository does not compile. Note that `hy4` at rank 17 and `Qwen4-35B-A3B` at rank 18 clear as many
+markers as four models above them and more than another three, and still fail — each for one missing
+`using` directive — and that `Qwen3-32B` at rank 24 has one of the highest Resolved ratios in
 the table on a patch that does not build — which is exactly why the peer-review column cannot
 be read on its own.
 
@@ -379,8 +385,13 @@ build. As a reviewer it scores the same 62, at 80% precision rather than 100%.
 
 Both need ~33GB at 64k context, or ~20GB at 16k.
 
-**`Muse-Glimmer-1.5-30B` if the job is reviewing.** 69 at 98% precision is level with the
-hosted models and five points above any other local result. It takes 12m 28s a review, and its
+**`Qwen4-35B-A3B` if the job is reviewing.** 69 at 98% precision is level with the hosted models, in
+2m 1s at the default settings. It is also a clean 100.0% scorer with a perfect decoy, in 49.5
+seconds. Do not use it to patch as measured: its one patch run cleared 40 of 41 markers and
+failed to build on a missing `using`. Its memory footprint has not been measured.
+
+**`Muse-Glimmer-1.5-30B` reviews as well, more slowly.** 69 at 98% precision is level with the
+hosted models and with `Qwen4-35B-A3B`. It takes 12m 28s a review, and its
 patch (40 of 41, compiles) depends on being run at `think: high`. As a scorer it is clean —
 100.0% with no ungrounded rows — but takes 4m 45s, so it is not a reason to replace the
 incumbent. It needs Ollama v0.40.25-rc0 or later, and its memory footprint has not been
@@ -397,8 +408,8 @@ measured.
 One 5.4GB model does both the reviewing and the grading. If you can free 20GB,
 `Muse-Glimmer-30B` adds more than half as many review findings again (63) and is the only laptop-viable
 patcher — but at 85% review precision, treat its output as leads rather than confirmed defects.
-`Muse-Glimmer-1.5-30B` reviews far better (69 at 98%) and is the same size class, but its
-footprint has not been measured, so it is not placed here.
+`Muse-Glimmer-1.5-30B` and `Qwen4-35B-A3B` review far better (69 at 98%), but their
+footprints have not been measured, so they are not placed here.
 
 **Patching below 16GB does not work.** Neither `Qwen3.5-9B` nor `Qwen3.5-4B` produced a tree
 that builds, and both left a quarter to a third of the defects in place.
@@ -428,7 +439,7 @@ measured in every role.
 ## Things to be aware of
 
 **Verify with something that is not a model.** This is the most transferable result here. A
-compiler caught fifteen bad patches the peer reviewer had scored as successes. A decoy review
+compiler caught sixteen bad patches the peer reviewer had scored as successes. A decoy review
 caught three scorers that pass every conventional test. Automated grounding checks corrected up
 to 17 rows on a single sheet. Wherever a model grades a model, budget for an independent check.
 
@@ -474,7 +485,7 @@ restarts — 36,091 bytes and 37,687 bytes — and the build verdict flipped fro
 between them.
 
 **The scorer over-credits on real prose.** It scores 100% on synthetic reviews and still prefers
-crediting a near-miss to recording a clean Missed. Twenty of the thirty-one review sheets
+crediting a near-miss to recording a clean Missed. Twenty-one of the thirty-two review sheets
 contain zero Partial ratings, which is not credible on a 70-issue task; manual reading of
 several found a further 6–9 over-credits each. Where a sheet shows zero Partials, treat its
 score as an upper bound — including the 70 from `hy4`.
