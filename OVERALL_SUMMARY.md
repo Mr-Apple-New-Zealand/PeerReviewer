@@ -30,7 +30,7 @@ compile. Pick a model per role, not a model.
 and writes the fastest patch that compiles, in 43 seconds. It needed no special settings in any
 role.
 
-**Grading is the easy job. Fixing is the hard one.** Twenty-two of the thirty-two tested as scorers score a perfect
+**Grading is the easy job. Fixing is the hard one.** Twenty-two of the thirty-three tested as scorers score a perfect
 100.0%. Sixteen of the thirty-two asked to patch produce one that compiles. The floor differs too:
 usable grading starts around 5GB, usable reviewing around 3GB, and reliable patching does not
 begin until about 16GB.
@@ -103,6 +103,7 @@ Sorted by review score.
 | Qwen3.5-2B | no | 22 | 100% (13) | 9/41 | 5 × CS | **0.0%** | **84** |
 | Codestral-22B | no | 20 | 79% (14) | 37/41 | 1 × CS | 99.2% | **49** |
 | Qwen3.5-0.8B | no | 18 | 73% (11) | 0/41 | no patch | **0.0%** | 69 |
+| ergo ¹² | yes | not run | — | not run | — | 92.1% | 13 |
 
 ¹ `glm-5.3` wrote 102,642 characters of unmarked reasoning into its answer, and one credited row
 came from a draft it discarded. Read it as 67.
@@ -129,6 +130,10 @@ which the scorer rated Missed; read against the review the figure is 69.
 review. It ran at the default settings in all three roles.
 ¹¹ `Qwen4-35B-A3B`'s 69 is a credited 70 less one mis-credited row (`R3`). Its patch fails to build on one
 missing `using`. It ran at the default settings in all three roles.
+
+¹² `ergo` has been measured as a scorer only, so it is the thirty-third scorer and is not counted
+among the thirty-two reviewers and patchers. It graded every row correctly; the thirteen ungrounded
+rows are genuine findings whose Notes paraphrase the review, as with `kimi-k3.1-pro`.
 
 **The patch column was corrected on 2026-12-20.** One marker, `D8`, had been recording a correct
 fix as a failure. Eight models gained a marker when every archived patch was re-checked; see
@@ -209,8 +214,8 @@ line. A model with a high marker count and a failing build has not fixed anythin
 | 1 | **`Qwen3-Coder-30B`** | 100.0% | 1 | 19/70 | **30.0s** | Free, local, fast, and reproduces reference wording verbatim so its sheets stay auditable |
 | 2 | **`inkling-2-small`** | 100.0% | **0** | 18/70 | **13.0s** | The fastest working scorer measured, at the defaults; rewrites 2 Descriptions |
 | 3 | **`deepseek-v4.1-flash`** | 100.0% | **0** | 18/70 | 17.8s | Second fastest, at the defaults; rewrites 29 Descriptions. Also a 41/41 patcher and a 68 reviewer |
-| 4 | **`mimo-v2.6-pro`** | 100.0% | **0** | **16/70** | 19.4s | Third fastest, at the defaults, with a perfect decoy; rewrites 18 Descriptions |
-| 5 | **`mimo-v2.6-flash`** | 100.0% | **0** | 18/70 | 20.3s | Fourth fastest, at the defaults; rewrites 15 Descriptions. Its patch does not build |
+| 4 | **`mimo-v2.6-pro`** | 100.0% | **0** | **16/70** | 19.4s | Third-fastest clean sheet, at the defaults, with a perfect decoy; rewrites 18 Descriptions |
+| 5 | **`mimo-v2.6-flash`** | 100.0% | **0** | 18/70 | 20.3s | Fourth-fastest clean sheet, at the defaults; rewrites 15 Descriptions. Its patch does not build |
 | 6 | **`hy4`** | 100.0% | **0** | 18/70 | 21.7s | Rewrote no Descriptions. Needs `think: false` |
 | 7 | **`glm-5.4`** | 100.0% | **0** | 18/70 | 26.4s | Also rewrote no Descriptions, and runs at the defaults |
 | 8 | **`glm-5.2`** | 100.0% | **0** | 16/70 | 25.6s | Nearly as fast, and a perfect decoy result |

@@ -30,6 +30,7 @@ is what you actually pull and run.
 | `mimo-v2.6-pro`    | n/a - hosted API                              | `mimo-v2.6-pro:cloud`                  | n/a     | n/a           | yes          |
 | `deepseek-v4.1-flash` | n/a - hosted API                           | `deepseek-v4.1-flash:cloud`            | n/a     | n/a           | yes          |
 | `mistral-large-4`  | n/a - hosted API                              | `mistral-large-4:cloud`                | n/a     | n/a           | yes          |
+| `ergo`             | n/a - hosted API                              | `ergo:cloud`                           | n/a     | n/a           | yes          |
 | `Qwen3.5-122B`     | Qwen3.5-122B-A10B-f16-imatrix:Q4_K_S.gguf     | `Qwen3.5-122B-imatrix:Q4_K_S`          | 69.7 GB | 76.1 GB       | no           |
 | `Qwen3.6-27B`      | Qwen3.6-27B-f16:Q4_K_S.gguf                   | `Qwen3.6-27B:Q4_K_S`                   | 15.8 GB | 33.3 GB       | no           |
 | `Muse-Glimmer-30B` | Muse-Glimmer-30B-imatrix:Q4_K_S               | `Muse-Glimmer-30B-imatrix:Q4_K_S`      | 16.1 GB | **19.6 GB**   | no           |
@@ -117,6 +118,7 @@ mimo-v2.6-pro:cloud                  | 65536   | 100000 ◈    | blank ◈| 0
 MiniMax-M2.7:Q3_K_S                  | 65536   | 40000       | blank  | 0          
 minimax-m3:cloud                     | 65536   | 40000       | blank  | 0          
 mistral-large-4:cloud                | 65536   | 40000 ✧     | blank  | 0          
+ergo:cloud                           | 65536   | 24000 ✜     | blank  | 0          
 Muse-Glimmer-30B-imatrix:Q4_K_S      | 65536   | 40000       | blank  | 0          
 Muse-Glimmer-1.5-30B-imatrix:Q4_K_S  | 65536 ♦ | 40000 ♦     | blank ♦| 0          
 Qwen3-32B-imatrix:Q4_K_M             | 65536   | 40000       | blank  | 0          
@@ -246,6 +248,12 @@ The patch used 81% of the default 40,000, so raise `num_predict` to 64000 on a
 repeat run. The tag must end in `:cloud`: without the
 suffix the workflow sends the request to the on-prem server, which returns a
 404, and the run still finishes green with ERROR in every column.
+
+**✜ `ergo` has been run as a scorer only.** It ran at the scorer's production
+default of 24000 with `think` blank and temperature 0, and its largest response
+used 11,359 tokens. Its score (92.1%) is held down by paraphrased Notes, which no
+setting here changes. There is no reviewer or patcher run, so the settings those
+roles need are not known.
 
 **✧ `mistral-large-4` runs at the defaults.** `think` was blank in all three roles and
 its reasoning came back in the separate reasoning field. The patcher was given

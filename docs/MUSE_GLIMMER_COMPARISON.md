@@ -128,7 +128,7 @@ naming none, and a decoy naming 16.
 | Misaligned rows | 0 | 1 |
 | Time on the perfect review | 266.1s | 284.9s |
 | Largest response | 10,132 tokens | 12,705 tokens |
-| Rank among 32 scorers | 19th | 21st |
+| Rank among 33 scorers | 19th | 21st |
 
 Both are flawless on accuracy. The two differences are cosmetic:
 

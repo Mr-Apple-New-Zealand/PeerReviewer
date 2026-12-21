@@ -1,10 +1,10 @@
 # Scorer Benchmark — Results Summary
 
-Thirty-two models were tested as *scorers* — the component that grades a code review against
+Thirty-three models were tested as *scorers* — the component that grades a code review against
 `ISSUES.md` — rather than as reviewers. Each was given three synthetic reviews with known
 correct answers and asked to produce a scorecard. Every model received an identical prompt,
 system prompt and sampler settings; the harness records both digests and the decoy definition
-in each run’s `results.json`, and all thirty-two share the same values.
+in each run’s `results.json`, and all thirty-three share the same values.
 
 The companion document for the review benchmark is
 [../ai_code_review_results/SUMMARY.md](../ai_code_review_results/SUMMARY.md).
@@ -13,7 +13,7 @@ The companion document for the review benchmark is
 
 ## Executive Summary
 
-**Twenty-two of the thirty-two scored a perfect 100.0%, so the headline Score does not rank them.**
+**Twenty-two of the thirty-three scored a perfect 100.0%, so the headline Score does not rank them.**
 The number that separates a good scorer from a bad one is **Ungrounded** — rows the scorer
 rated Found or Partial with nothing in the review to support them. That column runs from 0 to
 84 across a field whose Scores run from 100.0% to 98.9%.
@@ -58,7 +58,8 @@ the defaults; they rewrite 29, 18 and 15 Descriptions.
 Descriptions, and unlike `hy4` it does so at the default settings. `claude-sonnet-5`,
 `claude-opus-5` and `kimi-k3` are all clean. They are per-call charges against a local model that is free and
 comparable. The newer `kimi-k3.1-pro` is the exception: it grades every row correctly but loses
-five of them to the grounding check, and lands at 97.0%.
+five of them to the grounding check, and lands at 97.0%. `ergo` does the same on a larger
+scale: every grade right in 19.1 seconds, thirteen of them lost to the check, 92.1%.
 
 ---
 
@@ -98,8 +99,8 @@ correct.
 |---|---|---|---|---|---|---|---|
 | 1 | **inkling-2-small** | 100.0% | **0** | 18/70 | 2 | **13.0s** | Fastest working scorer, at the defaults — see notes |
 | 2 | **deepseek-v4.1-flash** | 100.0% | **0** | 18/70 | 29 | 17.8s | Second fastest, at the defaults; rewrites the most Descriptions of the fast scorers — see notes |
-| 3 | **mimo-v2.6-pro** | 100.0% | **0** | **16/70** | 18 | 19.4s | Third fastest, at the defaults, with a perfect decoy — see notes |
-| 4 | **mimo-v2.6-flash** | 100.0% | **0** | 18/70 | 15 | 20.3s | Fourth fastest, at the defaults — see notes |
+| 3 | **mimo-v2.6-pro** | 100.0% | **0** | **16/70** | 18 | 19.4s | Third-fastest clean sheet, at the defaults, with a perfect decoy — see notes |
+| 4 | **mimo-v2.6-flash** | 100.0% | **0** | 18/70 | 15 | 20.3s | Fourth-fastest clean sheet, at the defaults — see notes |
 | 5 | **hy4** | 100.0% | **0** | 18/70 | **0** | 21.7s | Verbatim Descriptions — see notes |
 | 6 | **glm-5.2** | 100.0% | **0** | 16/70 | 16 | 25.6s | Clean, hosted, nearly as fast |
 | 7 | **glm-5.4** | 100.0% | **0** | 18/70 | **0** | 26.4s | Verbatim Descriptions, at the defaults — see notes |
@@ -124,10 +125,11 @@ correct.
 | 26 | Qwen3.5-122B | 98.0% | 4 | 18/70 | 30 | 66.2s | Fabricates on perfect |
 | 27 | Qwen3.5-4B | 97.2% | 1 | 16/70 | 138 | 34.3s | Heavy paraphrase |
 | 28 | kimi-k3.1-pro | 97.0% | 5 | 17/70 | 21 | 81.5s | Correct grades, paraphrased notes — see notes |
-| 29 | Devstral-2-123B | 92.0% | **58** | **63/70** | 0 | 679.1s | **Credits everything** |
-| 30= | Qwen3.5-0.8B | **0.0%** | 69 | 0/70 | 127 | 12.9s | **Unusable** |
-| 30= | Qwen3.5-2B | **0.0%** | 84 | 7/70 | 1 | 17.8s | **Unusable** |
-| 30= | Qwen3-32B | **0.0%** | 0 | 0/70 | 0 | 355.6s | **Decoy unparseable** |
+| 29 | ergo | 92.1% | 13 | 16/70 | 39 | 19.1s | Correct grades, paraphrased notes; loses 13 — see notes |
+| 30 | Devstral-2-123B | 92.0% | **58** | **63/70** | 0 | 679.1s | **Credits everything** |
+| 31= | Qwen3.5-0.8B | **0.0%** | 69 | 0/70 | 127 | 12.9s | **Unusable** |
+| 31= | Qwen3.5-2B | **0.0%** | 84 | 7/70 | 1 | 17.8s | **Unusable** |
+| 31= | Qwen3-32B | **0.0%** | 0 | 0/70 | 0 | 355.6s | **Decoy unparseable** |
 
 *Decoy credited = issues rated Found or Partial on a review that names 16. Times are Ollama
 generation time; `claude-*` figures are wall clock and include the network round trip.*
@@ -195,7 +197,7 @@ The two flawless sheets, `Muse-Glimmer-30B` and `Qwen3.6-27B`, take six times as
 take 230 seconds or more.
 `mistral-large-4` comes closest to them at speed, with one rewritten Description in 48.3 seconds. M3 is
 within a tenth of a second of Sonnet while paraphrasing a third as many Descriptions, and the
-other twenty-three scorers either credit more than the decoy names, credit fewer than the 16 real
+other twenty-four scorers either credit more than the decoy names, credit fewer than the 16 real
 ones, or fail outright.
 
 It does not displace the incumbent, which is free, local and faster still at 30 seconds. It is
@@ -354,6 +356,41 @@ it was given, but it is 88% of the scorer's production default of 24,000.
 It does not displace the incumbent, which is free, local and takes 30 seconds. It has also been
 measured as a patcher, where it clears all 41 markers with a tree that compiles, and as a
 reviewer, where it scores 68.
+
+### ergo — every grade right, thirteen lost to paraphrasing
+
+`ergo` is `kimi-k3.1-pro`'s result on a larger scale. Its raw scorecards are perfect: 70 Found
+on the perfect review, 70 Missed on the null, and on the decoy the 16 named issues plus the
+two twins, with no false credits among the 52 silent ones. It finishes at 92.1% because the
+grounding check then removed thirteen of those Found ratings — `L3`, `R1`, `RL5`, `N1`, `N2`,
+`N5`, `M1`, `M3`, `D1`, `D4` and `CF7` on the perfect review, `C2` and `L2` on the decoy —
+leaving 59 of 70 and 14 of 16. The 16/70 in the ranking is those 14 plus the twins, not the
+exact-16 result nine other scorers share.
+
+**None of the thirteen is a wrong credit.** The perfect review names every issue by
+construction, and the decoy states `C2` and `L2` at its lines 11 and 27. The Notes describe
+the evidence instead of quoting it ("The review names both email methods and notes that their
+`MailMessage` instances implement `IDisposable` but are never disposed"), and fall short of
+the overlap the check requires: the thirteen scored between 0.20 and 0.46, eight of them
+between 0.42 and 0.46. With that many rows so close to the line, a repeat run could move a
+few either way; this is one run. Five of the eleven Notes on the perfect review were read
+for this note, and the two decoy rows were checked against the review.
+
+**It rewrites Descriptions as freely as it rewrites evidence.** Thirty-nine rows were flagged
+as misaligned — 7 on the perfect review, 12 on the null and 20 on the decoy. On the null and
+the decoy it cut the descriptions to a single clause, as `kimi-k3.1-pro` did.
+
+**It is quick.** 19.1 seconds on the perfect review, 10.3 on the null and 26.8 on the decoy:
+behind only `inkling-2-small` and `deepseek-v4.1-flash` among the scorers that work. It ran
+at the scorer's production default of 24,000 output tokens with `think` unset, used at most
+11,359, returned 93 to 235 characters of reasoning per review, and stopped naturally each
+time. The hedge detector flagged `RL3` on the perfect review; see the
+`Muse-Glimmer-1.5-30B` note for why that flag is a false one.
+
+No workflow setting addresses the loss: temperature was already 0 and nothing was cut off.
+A firmer instruction to quote would probably fix it, but that changes the scorer prompt every
+other model here was measured on. It has been measured as a scorer only: there is no review
+or patch result for it.
 
 ### Qwen4-35B-A3B — the perfect decoy, locally, in under a minute
 
@@ -544,7 +581,7 @@ performance, one 5.4GB model does both jobs on a 32GB machine.
 measured at 13.0 seconds, with zero ungrounded rows and a correct decoy, and it runs at the
 defaults. Take `glm-5.4` or `hy4` if verbatim Descriptions matter more than speed: they take
 26.4 and 21.7 seconds and rewrite none, against Inkling's two. `glm-5.4` runs at the defaults
-with a raised output cap; `hy4` needs `think: false`. `deepseek-v4.1-flash`, `mimo-v2.6-pro` and `mimo-v2.6-flash` are the next fastest at 17.8, 19.4 and 20.3 seconds and also run at the
+with a raised output cap; `hy4` needs `think: false`. `deepseek-v4.1-flash`, `mimo-v2.6-pro` and `mimo-v2.6-flash` are the next fastest clean scorers at 17.8, 19.4 and 20.3 seconds and also run at the
 defaults, but they rewrite 29, 18 and 15 Descriptions, so they offer nothing those three do not. Of the other alternatives, take `glm-5.2` for speed or `MiniMax-M3` for auditability. glm-5.2
 is close behind at 25.6 seconds with zero ungrounded rows; M3 takes 44.0
 seconds for the same decoy result and rewrites 5 Descriptions against glm-5.2's 16, so its
@@ -554,7 +591,8 @@ the reference Descriptions intact (8 misaligned against glm-5.2's 16), but takes
 long, duplicates rows, and will not run at this benchmark's defaults; `glm-5.4` has none of
 those faults and supersedes it as a scorer. Prefer `kimi-k3` to
 `kimi-k3.1-pro`: the newer model grades as accurately but paraphrases its evidence, and loses
-correct findings to the grounding check as a result.
+correct findings to the grounding check as a result. Do not use `ergo` with the pipeline as
+it stands, for the same reason: it is as fast as any of these and loses thirteen.
 
 **Never use as a scorer:** `MiniMax-M2.7`, `Codestral-22B`, `Devstral-2-123B` — all credit
 almost everything. Note that the M2.7 objection does **not** carry to `MiniMax-M3`, which is
@@ -586,10 +624,11 @@ among the best measured. `Qwen3.5-0.8B`, `Qwen3.5-2B`, `Qwen3-32B` — all fail 
   `deepseek-v4.1-flash` ran at the same settings and used 6,412.
   `mistral-large-4` ran at the same settings and used 15,245.
   `Qwen4-35B-A3B` ran at the same settings and used 5,095.
+  `ergo` ran at the same settings and used 11,359.
   Models that spend their budget on internal reasoning were run with `think: false`; the
   effective value is recorded in every run.
 - **Comparability:** every run records the harness commit, both prompt digests, the
-  `ISSUES.md` digest and the decoy definition. All thirty-two share the same inputs.
+  `ISSUES.md` digest and the decoy definition. All thirty-three share the same inputs.
 - **Per-model settings:** [../docs/CONFIG_SETTINGS.md](../docs/CONFIG_SETTINGS.md).
 
 ---
