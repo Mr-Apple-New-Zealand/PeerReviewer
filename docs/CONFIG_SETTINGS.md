@@ -29,6 +29,7 @@ is what you actually pull and run.
 | `mimo-v2.6-flash`  | n/a - hosted API                              | `mimo-v2.6-flash:cloud`                | n/a     | n/a           | yes          |
 | `mimo-v2.6-pro`    | n/a - hosted API                              | `mimo-v2.6-pro:cloud`                  | n/a     | n/a           | yes          |
 | `deepseek-v4.1-flash` | n/a - hosted API                           | `deepseek-v4.1-flash:cloud`            | n/a     | n/a           | yes          |
+| `mistral-large-4`  | n/a - hosted API                              | `mistral-large-4:cloud`                | n/a     | n/a           | yes          |
 | `Qwen3.5-122B`     | Qwen3.5-122B-A10B-f16-imatrix:Q4_K_S.gguf     | `Qwen3.5-122B-imatrix:Q4_K_S`          | 69.7 GB | 76.1 GB       | no           |
 | `Qwen3.6-27B`      | Qwen3.6-27B-f16:Q4_K_S.gguf                   | `Qwen3.6-27B:Q4_K_S`                   | 15.8 GB | 33.3 GB       | no           |
 | `Muse-Glimmer-30B` | Muse-Glimmer-30B-imatrix:Q4_K_S               | `Muse-Glimmer-30B-imatrix:Q4_K_S`      | 16.1 GB | **19.6 GB**   | no           |
@@ -114,6 +115,7 @@ mimo-v2.6-flash:cloud                | 65536   | 100000 ¶    | false ¶| 0
 mimo-v2.6-pro:cloud                  | 65536   | 100000 ◈    | blank ◈| 0          
 MiniMax-M2.7:Q3_K_S                  | 65536   | 40000       | blank  | 0          
 minimax-m3:cloud                     | 65536   | 40000       | blank  | 0          
+mistral-large-4:cloud                | 65536   | 40000 ✧     | blank  | 0          
 Muse-Glimmer-30B-imatrix:Q4_K_S      | 65536   | 40000       | blank  | 0          
 Muse-Glimmer-1.5-30B-imatrix:Q4_K_S  | 65536 ♦ | 40000 ♦     | blank ♦| 0          
 Qwen3-32B-imatrix:Q4_K_M             | 65536   | 40000       | blank  | 0          
@@ -242,6 +244,19 @@ The patch used 81% of the default 40,000, so raise `num_predict` to 64000 on a
 repeat run. The tag must end in `:cloud`: without the
 suffix the workflow sends the request to the on-prem server, which returns a
 404, and the run still finishes green with ERROR in every column.
+
+**✧ `mistral-large-4` runs at the defaults.** `think` was blank in all three roles and
+its reasoning came back in the separate reasoning field. The patcher was given
+100000 as a precaution and did not need it:
+
+| Role     | think | num_predict | temperature | Tokens used               |
+| -------- | ----- | ----------- | ----------- | ------------------------- |
+| Reviewer | blank | 40000       | 0           | 21,406                    |
+| Patcher  | blank | 100000      | 0           | 25,936                    |
+| Scorer   | blank | 24000       | 0           | 15,245 (largest of three) |
+
+The patch used 65% of the default 40,000, the review 54%, and the scorer's decoy
+response 64% of its 24,000. The tag must end in `:cloud`.
 
 **♦ `Muse-Glimmer-1.5-30B`'s result depends on its `think` level, and blank is not
 off.** Ollama's `glimmer-1.5` renderer turns `think` into the number the model
