@@ -1,10 +1,10 @@
 # Scorer Benchmark — Results Summary
 
-Twenty-eight models were tested as *scorers* — the component that grades a code review against
+Thirty models were tested as *scorers* — the component that grades a code review against
 `ISSUES.md` — rather than as reviewers. Each was given three synthetic reviews with known
 correct answers and asked to produce a scorecard. Every model received an identical prompt,
 system prompt and sampler settings; the harness records both digests and the decoy definition
-in each run’s `results.json`, and all twenty-eight share the same values.
+in each run’s `results.json`, and all thirty share the same values.
 
 The companion document for the review benchmark is
 [../ai_code_review_results/SUMMARY.md](../ai_code_review_results/SUMMARY.md).
@@ -13,7 +13,7 @@ The companion document for the review benchmark is
 
 ## Executive Summary
 
-**Eighteen of the twenty-eight scored a perfect 100.0%, so the headline Score does not rank them.**
+**Twenty of the thirty scored a perfect 100.0%, so the headline Score does not rank them.**
 The number that separates a good scorer from a bad one is **Ungrounded** — rows the scorer
 rated Found or Partial with nothing in the review to support them. That column runs from 0 to
 84 across a field whose Scores run from 100.0% to 98.9%.
@@ -29,9 +29,9 @@ rated 63. The grounding check stripped 52, 49 and 58 unsupported rows respective
 three still *score* 98.9–100%. Without that check they would silently inflate every review
 they graded.
 
-**`MiniMax-M3` is the best-balanced scorer measured.** It is one of six to get the decoy
+**`MiniMax-M3` is the best-balanced scorer measured.** It is one of seven to get the decoy
 exactly right — 16 of the 16 named issues, 0 of the 52 silent ones — with zero ungrounded rows,
-and at 44.0 seconds it is one of the three quick ones in that group, against 229.9s for
+and at 44.0 seconds it is one of the four quick ones in that group, against 229.9s for
 `Gemma-4-31B` and 266s for `Muse-Glimmer-30B`. It rewrites only 5 reference
 Descriptions across the three reviews, where `glm-5.2` rewrites 16. Its predecessor `MiniMax-M2.7` credited all 70 on the same
 decoy — the single worst result in the benchmark — so this is the largest measured improvement
@@ -49,9 +49,10 @@ is `UT`, the one reference issue written as prose rather than a table row. Combi
 review result, the same 5.4GB model can both write and grade a review on a corporate laptop.
 
 **Cost is the only argument against the hosted models.** `inkling-2-small` is the fastest
-working scorer measured at **13.0 seconds** — 36% quicker than `mimo-v2.6-flash`, the next — with zero ungrounded
+working scorer measured at **13.0 seconds** — 27% quicker than `deepseek-v4.1-flash`, the next — with zero ungrounded
 rows, a correct decoy and only 2 rewritten Descriptions, and it needed no special settings.
-`mimo-v2.6-flash` is next at 20.3 seconds, also at the defaults, but rewrites 15 Descriptions.
+`deepseek-v4.1-flash` is next at 17.8 seconds, then `mimo-v2.6-pro` and `mimo-v2.6-flash` at 19.4 and 20.3, all at
+the defaults; they rewrite 29, 18 and 15 Descriptions.
 `hy4` follows at 21.7 seconds and leaves every reference Description intact;
 `glm-5.2` follows at 25.6 seconds and `glm-5.4` at 26.4 — the second hosted scorer to rewrite no
 Descriptions, and unlike `hy4` it does so at the default settings. `claude-sonnet-5`,
@@ -96,33 +97,35 @@ correct.
 | # | Scorer | Score | Ungrounded | Decoy credited | Misaligned | Perfect time | Verdict |
 |---|---|---|---|---|---|---|---|
 | 1 | **inkling-2-small** | 100.0% | **0** | 18/70 | 2 | **13.0s** | Fastest working scorer, at the defaults — see notes |
-| 2 | **mimo-v2.6-flash** | 100.0% | **0** | 18/70 | 15 | 20.3s | Second fastest, at the defaults — see notes |
-| 3 | **hy4** | 100.0% | **0** | 18/70 | **0** | 21.7s | Verbatim Descriptions — see notes |
-| 4 | **glm-5.2** | 100.0% | **0** | 16/70 | 16 | 25.6s | Clean, hosted, nearly as fast |
-| 5 | **glm-5.4** | 100.0% | **0** | 18/70 | **0** | 26.4s | Verbatim Descriptions, at the defaults — see notes |
-| 6 | **Qwen3-Coder-30B** | 100.0% | 1 | 19/70 | **0** | 30.0s | **Incumbent — keep** |
-| 7 | Claude-Sonnet-5 | 100.0% | **0** | 16/70 | 17 | 43.9s | Clean, hosted |
-| 8 | **MiniMax-M3** | 100.0% | **0** | **16/70** | 5 | 44.0s | Perfect decoy, and fast |
-| 9 | Claude-Opus-5 | 100.0% | **0** | 18/70 | 19 | 63.7s | Clean, hosted |
-| 10 | gpt-oss-120B | 100.0% | **0** | 18/70 | 36 | 74.6s | Clean |
-| 11 | **glm-5.3** | 100.0% | **0** | 18/70 | 8 | 81.7s ◊ | Duplicated every row — see notes |
-| 12 | Kimi-k3 | 100.0% | **0** | 18/70 | 11 | 145.2s | Clean, hosted |
-| 13 | Qwen3.8-27B | 100.0% | **0** | 18/70 | 47 | 201.0s | Clean but slow |
-| 14 | Gemma-4-31B | 100.0% | **0** | 16/70 | 52 | 229.9s | Clean but slow |
-| 15 | **Muse-Glimmer-30B** | 100.0% | **0** | 16/70 | **0** | 266.1s | Flawless, slow |
-| 16 | **Qwen3.6-27B** | 100.0% | **0** | 16/70 | **0** | 268.3s | Flawless, slow |
-| 17 | **Muse-Glimmer-1.5-30B** | 100.0% | **0** | 18/70 | 1 | 284.9s | Clean, slow — see notes |
-| 18 | MiniMax-M2.7 | 100.0% | **52** | **70/70** | 0 | 554.1s | **Credits everything** |
-| 19 | **Qwen3.5-9B** | 99.5% | **0** | 18/70 | **0** | 41.1s | **Best laptop scorer** |
-| 20 | Codestral-22B | 99.2% | **49** | **68/70** | 2 | 102.9s | **Credits everything** |
-| 21 | Qwen3-Coder-Next | 98.5% | 3 | 21/70 | **0** | 57.3s | Under-sensitive |
-| 22 | Qwen3.5-122B | 98.0% | 4 | 18/70 | 30 | 66.2s | Fabricates on perfect |
-| 23 | Qwen3.5-4B | 97.2% | 1 | 16/70 | 138 | 34.3s | Heavy paraphrase |
-| 24 | kimi-k3.1-pro | 97.0% | 5 | 17/70 | 21 | 81.5s | Correct grades, paraphrased notes — see notes |
-| 25 | Devstral-2-123B | 92.0% | **58** | **63/70** | 0 | 679.1s | **Credits everything** |
-| 26= | Qwen3.5-0.8B | **0.0%** | 69 | 0/70 | 127 | 12.9s | **Unusable** |
-| 26= | Qwen3.5-2B | **0.0%** | 84 | 7/70 | 1 | 17.8s | **Unusable** |
-| 26= | Qwen3-32B | **0.0%** | 0 | 0/70 | 0 | 355.6s | **Decoy unparseable** |
+| 2 | **deepseek-v4.1-flash** | 100.0% | **0** | 18/70 | 29 | 17.8s | Second fastest, at the defaults; rewrites the most Descriptions of the fast scorers — see notes |
+| 3 | **mimo-v2.6-pro** | 100.0% | **0** | **16/70** | 18 | 19.4s | Third fastest, at the defaults, with a perfect decoy — see notes |
+| 4 | **mimo-v2.6-flash** | 100.0% | **0** | 18/70 | 15 | 20.3s | Fourth fastest, at the defaults — see notes |
+| 5 | **hy4** | 100.0% | **0** | 18/70 | **0** | 21.7s | Verbatim Descriptions — see notes |
+| 6 | **glm-5.2** | 100.0% | **0** | 16/70 | 16 | 25.6s | Clean, hosted, nearly as fast |
+| 7 | **glm-5.4** | 100.0% | **0** | 18/70 | **0** | 26.4s | Verbatim Descriptions, at the defaults — see notes |
+| 8 | **Qwen3-Coder-30B** | 100.0% | 1 | 19/70 | **0** | 30.0s | **Incumbent — keep** |
+| 9 | Claude-Sonnet-5 | 100.0% | **0** | 16/70 | 17 | 43.9s | Clean, hosted |
+| 10 | **MiniMax-M3** | 100.0% | **0** | **16/70** | 5 | 44.0s | Perfect decoy, and fast |
+| 11 | Claude-Opus-5 | 100.0% | **0** | 18/70 | 19 | 63.7s | Clean, hosted |
+| 12 | gpt-oss-120B | 100.0% | **0** | 18/70 | 36 | 74.6s | Clean |
+| 13 | **glm-5.3** | 100.0% | **0** | 18/70 | 8 | 81.7s ◊ | Duplicated every row — see notes |
+| 14 | Kimi-k3 | 100.0% | **0** | 18/70 | 11 | 145.2s | Clean, hosted |
+| 15 | Qwen3.8-27B | 100.0% | **0** | 18/70 | 47 | 201.0s | Clean but slow |
+| 16 | Gemma-4-31B | 100.0% | **0** | 16/70 | 52 | 229.9s | Clean but slow |
+| 17 | **Muse-Glimmer-30B** | 100.0% | **0** | 16/70 | **0** | 266.1s | Flawless, slow |
+| 18 | **Qwen3.6-27B** | 100.0% | **0** | 16/70 | **0** | 268.3s | Flawless, slow |
+| 19 | **Muse-Glimmer-1.5-30B** | 100.0% | **0** | 18/70 | 1 | 284.9s | Clean, slow — see notes |
+| 20 | MiniMax-M2.7 | 100.0% | **52** | **70/70** | 0 | 554.1s | **Credits everything** |
+| 21 | **Qwen3.5-9B** | 99.5% | **0** | 18/70 | **0** | 41.1s | **Best laptop scorer** |
+| 22 | Codestral-22B | 99.2% | **49** | **68/70** | 2 | 102.9s | **Credits everything** |
+| 23 | Qwen3-Coder-Next | 98.5% | 3 | 21/70 | **0** | 57.3s | Under-sensitive |
+| 24 | Qwen3.5-122B | 98.0% | 4 | 18/70 | 30 | 66.2s | Fabricates on perfect |
+| 25 | Qwen3.5-4B | 97.2% | 1 | 16/70 | 138 | 34.3s | Heavy paraphrase |
+| 26 | kimi-k3.1-pro | 97.0% | 5 | 17/70 | 21 | 81.5s | Correct grades, paraphrased notes — see notes |
+| 27 | Devstral-2-123B | 92.0% | **58** | **63/70** | 0 | 679.1s | **Credits everything** |
+| 28= | Qwen3.5-0.8B | **0.0%** | 69 | 0/70 | 127 | 12.9s | **Unusable** |
+| 28= | Qwen3.5-2B | **0.0%** | 84 | 7/70 | 1 | 17.8s | **Unusable** |
+| 28= | Qwen3-32B | **0.0%** | 0 | 0/70 | 0 | 355.6s | **Decoy unparseable** |
 
 *Decoy credited = issues rated Found or Partial on a review that names 16. Times are Ollama
 generation time; `claude-*` figures are wall clock and include the network round trip.*
@@ -144,7 +147,7 @@ summarises descriptions instead of copying them. No candidate offered a measurab
 improvement, so the incumbent stays.
 
 The scorer benchmark also retroactively supports the review results: the instrument that
-graded all twenty-seven reviews grades correctly here.
+graded all thirty reviews grades correctly here.
 
 ### The three that credit everything
 
@@ -171,10 +174,11 @@ The failure is not inherent to the family. `MiniMax-M3`, run under identical set
 M3 is clean on all three tests: 70/70 on perfect, 0/70 on null, and exactly 16 on the decoy —
 the 16 the decoy names, with no false credits and no ungrounded rows anywhere in the set.
 
-Six scorers manage that decoy result. What separates them is cost:
+Seven scorers manage that decoy result. What separates them is cost:
 
 | Scorer | Decoy credited | Ungrounded | Misaligned | Perfect time |
 |---|---|---|---|---|
+| mimo-v2.6-pro | 16 | 0 | 18 | 19.4s |
 | glm-5.2 | 16 | 0 | 16 | 25.6s |
 | Claude-Sonnet-5 | 16 | 0 | 17 | 43.9s |
 | **MiniMax-M3** | **16** | **0** | **5** | **44.0s** |
@@ -184,7 +188,7 @@ Six scorers manage that decoy result. What separates them is cost:
 
 The two flawless sheets, `Muse-Glimmer-30B` and `Qwen3.6-27B`, take six times as long. M3 is
 within a tenth of a second of Sonnet while paraphrasing a third as many Descriptions, and the
-other twenty-two scorers either credit more than the decoy names, credit fewer than the 16 real
+other twenty-three scorers either credit more than the decoy names, credit fewer than the 16 real
 ones, or fail outright.
 
 It does not displace the incumbent, which is free, local and faster still at 30 seconds. It is
@@ -265,7 +269,7 @@ response was 10,269 tokens.
 `hy4` returned 70 Found on the perfect review, 70 Missed on the null, and on the decoy the 16
 named issues plus the two twins, with nothing credited among the 52 silent ones. No ungrounded
 rows and no misaligned Descriptions on any of the three reviews, and 21.7 seconds on the
-perfect review — four seconds ahead of `glm-5.2`, behind only `inkling-2-small` and `mimo-v2.6-flash`.
+perfect review — four seconds ahead of `glm-5.2`, behind only `inkling-2-small`, `deepseek-v4.1-flash` and the two `mimo-v2.6` models.
 
 It is one of two hosted scorers that rewrote no Descriptions at all; `glm-5.4` is the other.
 Every other hosted model paraphrased between 2 and 21 of them, so these two produce the easiest
@@ -287,7 +291,7 @@ It does not displace the incumbent, which is free, local and takes 30 seconds.
 `inkling-2-small` returned 70 Found on the perfect review, 70 Missed on the null, and on the
 decoy the 16 named issues plus the two twins, with nothing credited among the 52 silent ones —
 the same correct result as `hy4`. No ungrounded rows on any of the three reviews, and 13.0
-seconds on the perfect review: the fastest working scorer measured, 36% quicker than `mimo-v2.6-flash` and
+seconds on the perfect review: the fastest working scorer measured, 27% quicker than `deepseek-v4.1-flash` and
 less than half the incumbent's 30 seconds. Only the broken `Qwen3.5-0.8B` was faster, by a
 tenth of a second.
 
@@ -333,7 +337,7 @@ with notes saying the review raises the defect "only inside the hardcoded-creden
 finding" and "not as a separate configuration issue". That is an accurate reading of the
 decoy, and the benchmark counts it as correct. It is why the table shows 18 credited.
 
-The hedge detector flagged `RL3` on the perfect review, as it did for five other scorers; see
+The hedge detector flagged `RL3` on the perfect review, as it did for seven other scorers; see
 the `Muse-Glimmer-1.5-30B` note for why that flag is a false one.
 
 **Watch the output cap.** The decoy took 21,179 output tokens and 1m 39s, with 73,277
@@ -344,11 +348,61 @@ It does not displace the incumbent, which is free, local and takes 30 seconds. I
 measured as a patcher, where it clears all 41 markers with a tree that compiles, and as a
 reviewer, where it scores 68.
 
-### mimo-v2.6-flash — the second-fastest clean sheet
+### deepseek-v4.1-flash — the second-fastest clean sheet, and the most rewriting
+
+`deepseek-v4.1-flash` returned 70 Found on the perfect review, 70 Missed on the null, and on the decoy the
+16 named issues plus the two twins, with nothing credited among the 52 silent ones. No
+ungrounded rows on any of the three reviews, and 17.8 seconds on the perfect review — second
+only to `inkling-2-small`, and a second and a half ahead of `mimo-v2.6-pro`.
+
+It needs no special settings. It ran with `think` unset at the scorer's production default of
+24,000 output tokens; its largest response, the decoy, used 6,412, and its reasoning came back
+in the separate reasoning field — 15,025 characters on the decoy, 9,417 on the perfect review.
+
+**It rewrites more Descriptions than any other fast scorer.** Twenty-nine rows were flagged as
+misaligned — fourteen on the perfect review, eleven on the null and four on the decoy. The
+rows read are the reference wording cut down to a title and a location, such as "HTTPS
+disabled in `Program.cs` ~33", and no rating is affected. Its sheets are still the hardest of
+the quick group to check by eye: `mimo-v2.6-pro` rewrites 18, `mimo-v2.6-flash` 15 and `inkling-2-small` 2.
+
+The hedge detector flagged `RL3` on the perfect review; see the `Muse-Glimmer-1.5-30B` note
+for why that flag is a false one.
+
+It does not displace the incumbent, which is free and local. It has also been measured as a
+patcher, where it clears all 41 markers in 1m 39s with a tree that compiles, and as a
+reviewer, where it scores 68 at 100% precision. Its tag needs the `:cloud` suffix; without it
+the request goes to the on-prem server and every review returns a 404.
+
+### mimo-v2.6-pro — a fast clean sheet, with a perfect decoy
+
+`mimo-v2.6-pro` returned 70 Found on the perfect review, 70 Missed on the null, and on the decoy
+exactly the 16 named issues, with nothing credited among the 52 silent ones. No ungrounded rows
+on any of the three reviews, and 19.4 seconds on the perfect review — behind only
+`inkling-2-small` and `deepseek-v4.1-flash`, and a second ahead of `mimo-v2.6-flash`.
+
+It differs from `mimo-v2.6-flash` on the decoy only in the twins: pro declines `CF1` and `CF3`, which
+the decoy describes under `C8` and `C9`, where flash rates them Partial. Both answers are
+counted as correct. Pro's is the result seven scorers share, and it is the fastest of them.
+
+It needs no special settings. It ran with `think` unset at the scorer's production default of
+24,000 output tokens; its largest response, the perfect review, used 5,732, and its reasoning
+stayed under 1,000 characters on every review.
+
+It rewrites more Descriptions than `mimo-v2.6-flash`, and fewer than `deepseek-v4.1-flash`: eighteen rows were flagged as
+misaligned — five on the perfect review, six on the null and seven on the decoy. Those read
+are shortenings of the reference wording and no rating is affected. The hedge detector flagged
+`RL3` on the perfect review; see the `Muse-Glimmer-1.5-30B` note for why that flag is a false
+one.
+
+It does not displace the incumbent, which is free and local. It has also been measured as a
+patcher, where it clears 40 of 41 markers with a tree that compiles, and as a reviewer, where
+it scores 68 but completes only at `think: low`.
+
+### mimo-v2.6-flash — a fast clean sheet, at the defaults
 
 `mimo-v2.6-flash` returned 70 Found on the perfect review, 70 Missed on the null, and on the decoy the
 16 named issues with nothing credited among the 52 silent ones. No ungrounded rows on any of
-the three reviews, and 20.3 seconds on the perfect review — second only to `inkling-2-small`,
+the three reviews, and 20.3 seconds on the perfect review — behind only `inkling-2-small`, `deepseek-v4.1-flash` and `mimo-v2.6-pro`,
 and a second and a half ahead of `hy4`.
 
 It needs no special settings. It ran with `think` unset at the scorer's production default of
@@ -426,8 +480,8 @@ performance, one 5.4GB model does both jobs on a 32GB machine.
 measured at 13.0 seconds, with zero ungrounded rows and a correct decoy, and it runs at the
 defaults. Take `glm-5.4` or `hy4` if verbatim Descriptions matter more than speed: they take
 26.4 and 21.7 seconds and rewrite none, against Inkling's two. `glm-5.4` runs at the defaults
-with a raised output cap; `hy4` needs `think: false`. `mimo-v2.6-flash` is the second fastest at 20.3 seconds and also runs at the
-defaults, but it rewrites 15 Descriptions, so it offers nothing those three do not. Of the other alternatives, take `glm-5.2` for speed or `MiniMax-M3` for auditability. glm-5.2
+with a raised output cap; `hy4` needs `think: false`. `deepseek-v4.1-flash`, `mimo-v2.6-pro` and `mimo-v2.6-flash` are the next fastest at 17.8, 19.4 and 20.3 seconds and also run at the
+defaults, but they rewrite 29, 18 and 15 Descriptions, so they offer nothing those three do not. Of the other alternatives, take `glm-5.2` for speed or `MiniMax-M3` for auditability. glm-5.2
 is close behind at 25.6 seconds with zero ungrounded rows; M3 takes 44.0
 seconds for the same decoy result and rewrites 5 Descriptions against glm-5.2's 16, so its
 scorecards are appreciably easier to check by eye. Its successor `glm-5.3` grades just as cleanly and keeps far more of
@@ -463,17 +517,19 @@ among the best measured. `Qwen3.5-0.8B`, `Qwen3.5-2B`, `Qwen3-32B` — all fail 
   `glm-5.4` ran at exactly these settings with `think` unset and used 21,179.
   `mimo-v2.6-flash` was given 24,000, the scorer's production default, with `think` unset and used
   6,538.
+  `mimo-v2.6-pro` ran at the same settings and used 5,732.
+  `deepseek-v4.1-flash` ran at the same settings and used 6,412.
   Models that spend their budget on internal reasoning were run with `think: false`; the
   effective value is recorded in every run.
 - **Comparability:** every run records the harness commit, both prompt digests, the
-  `ISSUES.md` digest and the decoy definition. All twenty-eight share the same inputs.
+  `ISSUES.md` digest and the decoy definition. All thirty share the same inputs.
 - **Per-model settings:** [../docs/CONFIG_SETTINGS.md](../docs/CONFIG_SETTINGS.md).
 
 ---
 
 ## Known limitations
 
-**The Score alone is not a ranking.** Eighteen scorers tie at 100.0%, including one that
+**The Score alone is not a ranking.** Twenty scorers tie at 100.0%, including one that
 credited every issue on the decoy. The Score answers "is this scorer broken?"; the Ungrounded
 column answers "is it any good?".
 

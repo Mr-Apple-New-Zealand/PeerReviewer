@@ -40,7 +40,7 @@ cap and `think` unset. The review was graded against the 70 seeded defects by
 | Reasoning returned | 34,921 characters | 79,697 characters |
 | Output tokens, of 40,000 | 10,696 | 29,840 |
 | Time | 4m 37s | 12m 28s |
-| Rank among 27 reviewers | 13th | joint 2nd |
+| Rank among 30 reviewers | 15th | joint 2nd |
 
 **Adjusted Found** is the number of defects credited, less those where a check showed the review
 never mentioned the subject. **Precision** is the share of independently checkable findings that
@@ -128,7 +128,7 @@ naming none, and a decoy naming 16.
 | Misaligned rows | 0 | 1 |
 | Time on the perfect review | 266.1s | 284.9s |
 | Largest response | 10,132 tokens | 12,705 tokens |
-| Rank among 27 scorers | 14th | 16th |
+| Rank among 30 scorers | 17th | 19th |
 
 Both are flawless on accuracy. The two differences are cosmetic:
 

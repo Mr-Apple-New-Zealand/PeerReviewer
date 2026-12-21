@@ -27,6 +27,8 @@ is what you actually pull and run.
 | `glm-5.3`          | n/a - hosted API                              | `glm-5.3:cloud`                        | n/a     | n/a           | yes          |
 | `glm-5.4`          | n/a - hosted API                              | `glm-5.4:cloud`                        | n/a     | n/a           | yes          |
 | `mimo-v2.6-flash`  | n/a - hosted API                              | `mimo-v2.6-flash:cloud`                | n/a     | n/a           | yes          |
+| `mimo-v2.6-pro`    | n/a - hosted API                              | `mimo-v2.6-pro:cloud`                  | n/a     | n/a           | yes          |
+| `deepseek-v4.1-flash` | n/a - hosted API                           | `deepseek-v4.1-flash:cloud`            | n/a     | n/a           | yes          |
 | `Qwen3.5-122B`     | Qwen3.5-122B-A10B-f16-imatrix:Q4_K_S.gguf     | `Qwen3.5-122B-imatrix:Q4_K_S`          | 69.7 GB | 76.1 GB       | no           |
 | `Qwen3.6-27B`      | Qwen3.6-27B-f16:Q4_K_S.gguf                   | `Qwen3.6-27B:Q4_K_S`                   | 15.8 GB | 33.3 GB       | no           |
 | `Muse-Glimmer-30B` | Muse-Glimmer-30B-imatrix:Q4_K_S               | `Muse-Glimmer-30B-imatrix:Q4_K_S`      | 16.1 GB | **19.6 GB**   | no           |
@@ -98,6 +100,7 @@ Model name                           | num_ctx | num_predict | think  | temperat
 claude-opus-5                        | 65536   | 40000       | blank  | 0          
 claude-sonnet-5                      | 65536   | 40000       | blank  | 0          
 Codestral-22B-imatrix:Q4_K_S         | 65536   | 40000       | blank  | 0          
+deepseek-v4.1-flash:cloud            | 65536   | 40000 ✦     | blank  | 0          
 Devstral-2-123B-Instruct-2512:Q4_K_M | 65536   | 40000       | blank  | 0          
 Gemma-4-31B-it-imatrix:Q4_K_M        | 65536   | 40000       | blank  | 0          
 glm-5.2                              | 65536   | 40000       | blank  | 0        
@@ -108,6 +111,7 @@ inkling-2-small:cloud                | 65536   | 40000 ‡     | blank  | 0
 Kimi-k3                              | 65536   | 40000       | blank  | 0        
 kimi-k3.1-pro:cloud                  | 65536   | 100000 *    | blank  | 0          
 mimo-v2.6-flash:cloud                | 65536   | 100000 ¶    | false ¶| 0          
+mimo-v2.6-pro:cloud                  | 65536   | 100000 ◈    | blank ◈| 0          
 MiniMax-M2.7:Q3_K_S                  | 65536   | 40000       | blank  | 0          
 minimax-m3:cloud                     | 65536   | 40000       | blank  | 0          
 Muse-Glimmer-30B-imatrix:Q4_K_S      | 65536   | 40000       | blank  | 0          
@@ -205,6 +209,39 @@ The patch fitted the default 40,000 with room to spare once reasoning was off.
 The review was run with `think: false` as a precaution after the patch failure;
 it was not tried with `think` blank, so it is not known whether that role needs
 the setting. Both the review and the patch fitted the default 40,000.
+
+**◈ `mimo-v2.6-pro` patches with `think` blank but needs a raised output cap, and reviews
+only at `think: low`.** Its reasoning is long: the patch used 84% of a 100,000
+cap, almost all of it reasoning, so raise `num_predict` to 128000 on a repeat
+run. The review took three attempts:
+
+| Role     | think | num_predict | temperature | Tokens used                                    |
+| -------- | ----- | ----------- | ----------- | ---------------------------------------------- |
+| Patcher  | blank | 100000      | 0           | 83,709 (recorded)                              |
+| Scorer   | blank | 24000       | 0           | 5,732 (largest of three)                       |
+| Reviewer | blank | 128000      | 0           | 128,000, all reasoning, no review              |
+| Reviewer | false | 100000      | 0           | 100,000, cut off repeating one block of rows   |
+| Reviewer | low   | 128000      | 0           | 21,744 (recorded)                              |
+
+The `think: false` review wrote eight of its ten sections and then repeated 18
+rows about 100 times until the cap, so its scorecard is not recorded. That run
+finished green: check `done_reason`, not the job status. At `think: low` the
+review finished naturally and fitted the default 40,000.
+
+**✦ `deepseek-v4.1-flash` runs at the defaults.** `think` was blank in all three roles and
+its reasoning came back in the separate reasoning field. The reviewer and
+patcher were given 100000 as a precaution and did not need it:
+
+| Role     | think | num_predict | temperature | Tokens used               |
+| -------- | ----- | ----------- | ----------- | ------------------------- |
+| Reviewer | blank | 100000      | 0           | 20,344                    |
+| Patcher  | blank | 100000      | 0           | 32,531                    |
+| Scorer   | blank | 24000       | 0           | 6,412 (largest of three)  |
+
+The patch used 81% of the default 40,000, so raise `num_predict` to 64000 on a
+repeat run. The tag must end in `:cloud`: without the
+suffix the workflow sends the request to the on-prem server, which returns a
+404, and the run still finishes green with ERROR in every column.
 
 **♦ `Muse-Glimmer-1.5-30B`'s result depends on its `think` level, and blank is not
 off.** Ollama's `glimmer-1.5` renderer turns `think` into the number the model

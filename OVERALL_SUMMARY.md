@@ -1,6 +1,6 @@
 # Model Benchmark — Overall Summary
 
-Twenty-eight models were measured in three distinct roles against the same deliberately-flawed
+Thirty models were measured in three distinct roles against the same deliberately-flawed
 C# application (`SampleBankingApp/`) and the same 70 seeded defects (`ISSUES.md`):
 
 | Role | Question it answers | Detail |
@@ -21,7 +21,7 @@ settings (temperature 0, 65,536 context). Per-model deviations are in
 `Qwen3-32B` grades two of three test reviews flawlessly and then fails outright, writes a patch
 that clears 36 of 41 markers but does not compile, and produces one of the weakest reviews in
 the field. `Qwen3.5-9B` is a near-perfect scorer at 5.4GB and cannot write a C# file that
-builds. `Qwen3.8-27B` writes a patch that clears every marker and ranks fourteenth as a reviewer. `hy4` returns
+builds. `Qwen3.8-27B` writes a patch that clears every marker and ranks sixteenth as a reviewer. `hy4` returns
 a full-marks review and the fastest clean scorecard measured, and writes a patch that does not
 compile. Pick a model per role, not a model.
 
@@ -30,8 +30,8 @@ compile. Pick a model per role, not a model.
 and writes the fastest patch that compiles, in 43 seconds. It needed no special settings in any
 role.
 
-**Grading is the easy job. Fixing is the hard one.** Eighteen of the twenty-eight tested as scorers score a perfect
-100.0%. Thirteen of the twenty-eight asked to patch produce one that compiles. The floor differs too:
+**Grading is the easy job. Fixing is the hard one.** Twenty of the thirty tested as scorers score a perfect
+100.0%. Fifteen of the thirty asked to patch produce one that compiles. The floor differs too:
 usable grading starts around 5GB, usable reviewing around 3GB, and reliable patching does not
 begin until about 16GB.
 
@@ -74,11 +74,13 @@ Sorted by review score.
 | **hy4** ³ | yes | **70** | **100% (40)** | 40/41 | 1 × CS | 100.0% | **0** |
 | inkling-2-small | yes | 69 ⁴ | 98% (40) | 40/41 | **compiles** | 100.0% | **0** |
 | Muse-Glimmer-1.5-30B ⁵ | no | 69 | 98% (40) | 40/41 | **compiles** | 100.0% | **0** |
+| **deepseek-v4.1-flash** ⁹ | yes | 68 | **100% (38)** | **41/41** | **compiles** | 100.0% | **0** |
 | kimi-k3.1-pro | yes | 68 ⁶ | 97% (39) | **41/41** | **compiles** | 97.0% ² | 5 |
 | glm-5.4 | yes | 68 ⁶ | 97% (39) | **41/41** | **compiles** | 100.0% | **0** |
 | MiniMax-M3 | yes | 68 ⁶ | 95% (40) | 40/41 | **compiles** | 100.0% | **0** |
 | glm-5.2 | yes | 68 ⁶ | 95% (40) | 39/41 | **compiles** | 100.0% | **0** |
 | glm-5.3 | yes | 68 ¹ ⁶ | 95% (40) | **41/41** | **compiles** | 100.0% | **0** |
+| mimo-v2.6-pro ⁸ | yes | 68 | 95% (40) | 40/41 | **compiles** | 100.0% | **0** |
 | claude-opus-5 | yes | 67 ⁶ | 95% (39) | **41/41** | **compiles** | 100.0% | **0** |
 | claude-sonnet-5 | yes | 67 ⁶ | 92% (40) | 38/41 | 1 × CS | 100.0% | **0** |
 | kimi-k3 | yes | 67 ⁶ | 92% (40) | **41/41** | **compiles** | 100.0% | **0** |
@@ -116,6 +118,11 @@ which their reviews do not raise.
 ⁷ `mimo-v2.6-flash`'s 61 is a floor: the grounding check removed five findings its review does make, and
 read against the review the figure is about 66. It was reviewed and patched with
 `think: false`; as a patcher it returns nothing at the defaults.
+⁸ `mimo-v2.6-pro` completes a review only at `think: low`. With `think` unset it spent 128,000 tokens on
+reasoning and returned nothing; with `think: false` it repeated one block of rows until the
+100,000-token cap. Its patch and scorer runs used `think` unset.
+⁹ `deepseek-v4.1-flash`'s 68 is as scored, with no mis-credited row. Its review also says there is no test project,
+which the scorer rated Missed; read against the review the figure is 69.
 
 **The patch column was corrected on 2026-12-20.** One marker, `D8`, had been recording a correct
 fix as a failure. Eight models gained a marker when every archived patch was re-checked; see
@@ -148,11 +155,12 @@ model's position here does not carry across the three tables.
 | 1 | **`hy4`** | **70** | **100% (40)** | yes | The only clean sweep on every integrity check, in 1m 56s on 18,139 output tokens. Needs `think: false` |
 | 2 | **`inkling-2-small`** | 69 | 98% (40) | yes | One row short, in **59 seconds**, at the defaults |
 | 3 | **`Muse-Glimmer-1.5-30B`** | 69 | 98% (40) | no | The only local model among the leaders, and level with the best hosted ones bar `hy4`. Slow, at 12m 28s, and needs a pre-release Ollama |
-| 4 | **`glm-5.4`** | 68 | 97% (39) | yes | At the defaults in 1m 39s; also a 41/41 patcher and a clean scorer |
-| 5 | **`MiniMax-M3`** | 68 | 95% (40) | yes | Economical: 12,497 output tokens in 1m 55s |
-| 6 | **`glm-5.2`** | 68 | 95% (40) | yes | The same score in **47 seconds**, the fastest review among the leaders |
-| 7 | **`claude-sonnet-5`** | 67 | 92% (40) | yes | Level with `claude-opus-5` at roughly 40% of the price |
-| 8 | **`Qwen3.8-27B`** | 62 | **100% (38)** | no | Best local *precision*, on a released Ollama. Finds less, but what it reports can be acted on without checking |
+| 4 | **`deepseek-v4.1-flash`** | 68 | **100% (38)** | yes | No mis-credited row, at the defaults in 74 seconds; also a 41/41 patcher and a clean scorer |
+| 5 | **`glm-5.4`** | 68 | 97% (39) | yes | At the defaults in 1m 39s; also a 41/41 patcher and a clean scorer |
+| 6 | **`MiniMax-M3`** | 68 | 95% (40) | yes | Economical: 12,497 output tokens in 1m 55s |
+| 7 | **`glm-5.2`** | 68 | 95% (40) | yes | The same score in **47 seconds**, the fastest review among the leaders |
+| 8 | **`claude-sonnet-5`** | 67 | 92% (40) | yes | Level with `claude-opus-5` at roughly 40% of the price |
+| 9 | **`Qwen3.8-27B`** | 62 | **100% (38)** | no | Best local *precision*, on a released Ollama. Finds less, but what it reports can be acted on without checking |
 
 `Muse-Glimmer-1.5-30B` is the best local reviewer on both recall and precision bar a perfect
 sheet: 69 at 98%, against 64 at 87% for `Qwen3.5-122B` and 62 at 100% for `Qwen3.8-27B`. What it costs is time — 12m 28s a review,
@@ -174,14 +182,15 @@ findings, in 42 seconds.
 | 2 | **`Qwen3.6-27B`** | **41/41** | **compiles** | no | The same result, and byte-identical across runs days apart — the only model that reproduced exactly |
 | 3 | **`claude-opus-5`** | **41/41** | **compiles** | yes | The only model that fixed defects by *adding* well-structured files rather than patching around them |
 | 4 | **`kimi-k3`** | **41/41** | **compiles** | yes | Equivalent result, roughly the same time |
-| 5 | **`glm-5.4`** | **41/41** | **compiles** | yes | Every marker in 2m 56s, at the default reasoning setting. Needs a raised output cap |
-| 6 | **`inkling-2-small`** | 40/41 | **compiles** | yes | One marker short but by far the fastest that compiles, at **43 seconds** |
-| 7 | **`glm-5.2`** | 39/41 | **compiles** | yes | Two short, in 2m 16s, the next-fastest that compiles |
+| 5 | **`deepseek-v4.1-flash`** | **41/41** | **compiles** | yes | Every marker in **1m 39s** at the defaults, the fastest of the eight |
+| 6 | **`glm-5.4`** | **41/41** | **compiles** | yes | Every marker in 2m 56s, at the default reasoning setting. Needs a raised output cap |
+| 7 | **`inkling-2-small`** | 40/41 | **compiles** | yes | One marker short but by far the fastest that compiles, at **43 seconds** |
+| 8 | **`glm-5.2`** | 39/41 | **compiles** | yes | Two short, in 2m 16s |
 
-Seven models clear all 41 markers with a tree that builds; `kimi-k3.1-pro` and `glm-5.3` are the
+Eight models clear all 41 markers with a tree that builds; `kimi-k3.1-pro` and `glm-5.3` are the
 two not listed, because `kimi-k3` and `glm-5.4` do the same for less.
 
-**Build status is the column that matters.** Fifteen of twenty-eight patches were scored as
+**Build status is the column that matters.** Fifteen of thirty patches were scored as
 successes by the peer reviewer and then failed to compile, five of them for a single missing
 line. A model with a high marker count and a failing build has not fixed anything.
 
@@ -191,15 +200,17 @@ line. A model with a high marker count and a failing build has not fixed anythin
 |---|---|---|---|---|---|---|
 | 1 | **`Qwen3-Coder-30B`** | 100.0% | 1 | 19/70 | **30.0s** | Free, local, fast, and reproduces reference wording verbatim so its sheets stay auditable |
 | 2 | **`inkling-2-small`** | 100.0% | **0** | 18/70 | **13.0s** | The fastest working scorer measured, at the defaults; rewrites 2 Descriptions |
-| 3 | **`mimo-v2.6-flash`** | 100.0% | **0** | 18/70 | 20.3s | Second fastest, at the defaults; rewrites 15 Descriptions. Its patch does not build |
-| 4 | **`hy4`** | 100.0% | **0** | 18/70 | 21.7s | Rewrote no Descriptions. Needs `think: false` |
-| 5 | **`glm-5.4`** | 100.0% | **0** | 18/70 | 26.4s | Also rewrote no Descriptions, and runs at the defaults |
-| 6 | **`glm-5.2`** | 100.0% | **0** | 16/70 | 25.6s | Nearly as fast, and a perfect decoy result |
-| 7 | **`MiniMax-M3`** | 100.0% | **0** | **16/70** | 44.0s | Perfect decoy with only 5 misaligned rows — the cleanest sheet of any fast scorer |
-| 8 | **`Qwen3.5-9B`** | 99.5% | **0** | 18/70 | 41.1s | 5.4GB. Zero ungrounded and zero misaligned; the best laptop scorer by a distance |
-| 9 | **`Muse-Glimmer-30B`** | 100.0% | **0** | 16/70 | 266.1s | Flawless but slow. Only worth it when the grading itself is in question |
+| 3 | **`deepseek-v4.1-flash`** | 100.0% | **0** | 18/70 | 17.8s | Second fastest, at the defaults; rewrites 29 Descriptions. Also a 41/41 patcher and a 68 reviewer |
+| 4 | **`mimo-v2.6-pro`** | 100.0% | **0** | **16/70** | 19.4s | Third fastest, at the defaults, with a perfect decoy; rewrites 18 Descriptions |
+| 5 | **`mimo-v2.6-flash`** | 100.0% | **0** | 18/70 | 20.3s | Fourth fastest, at the defaults; rewrites 15 Descriptions. Its patch does not build |
+| 6 | **`hy4`** | 100.0% | **0** | 18/70 | 21.7s | Rewrote no Descriptions. Needs `think: false` |
+| 7 | **`glm-5.4`** | 100.0% | **0** | 18/70 | 26.4s | Also rewrote no Descriptions, and runs at the defaults |
+| 8 | **`glm-5.2`** | 100.0% | **0** | 16/70 | 25.6s | Nearly as fast, and a perfect decoy result |
+| 9 | **`MiniMax-M3`** | 100.0% | **0** | **16/70** | 44.0s | Perfect decoy with only 5 misaligned rows — the cleanest sheet of any fast scorer |
+| 10 | **`Qwen3.5-9B`** | 99.5% | **0** | 18/70 | 41.1s | 5.4GB. Zero ungrounded and zero misaligned; the best laptop scorer by a distance |
+| 11 | **`Muse-Glimmer-30B`** | 100.0% | **0** | 16/70 | 266.1s | Flawless but slow. Only worth it when the grading itself is in question |
 
-**The headline Score does not rank scorers** — eighteen models tie at 100.0%. The two columns
+**The headline Score does not rank scorers** — twenty models tie at 100.0%. The two columns
 that separate them are Ungrounded, which counts rows credited with a quotation the review does
 not contain, and the decoy result, where a correct answer is 16–18 and three models credit
 essentially everything.
@@ -223,27 +234,29 @@ completeness.
 | 5 | **kimi-k3** | **41/41** | **compiles** | 54/61 | 89% | 38,927 | 6m 33s |
 | 6 | **glm-5.4** | **41/41** | **compiles** | 52/62 | 84% | 46,436 | 2m 56s △ |
 | 7 | **glm-5.3** | **41/41** | **compiles** | 52/62 | 84% | 63,652 | 4m 35s ◊ |
-| 8 | **MiniMax-M3** | 40/41 | **compiles** | 31/61 | n/c ‡ | 41,834 | 5m 30s |
-| 9 | **Muse-Glimmer-1.5-30B** | 40/41 | **compiles** | 46/54 | 85% | 14,707 | 6m 12s ♦ |
-| 10 | **inkling-2-small** | 40/41 | **compiles** | 51/65 | n/c ※ | 36,859 | 43s |
-| 11 | **Muse-Glimmer-30B** | 39/41 | **compiles** | 61/61 | 100% | 18,637 | 8m 0s |
-| 12 | **glm-5.2** | 39/41 | **compiles** | 47/53 | 89% | 19,922 | 2m 16s |
-| 13 | **Gemma-4-31B** | 37/41 | **compiles** | 47/64 | n/c ‡ | 7,245 | 4m 16s |
-| 14 | hy4 | 40/41 | 1 × CS | 38/62 | 61% | 8,419 | 41s ‖ |
-| 15 | MiniMax-M2.7 | 39/41 | 3 × CS | 37/61 | 61% | 9,427 | 10m 57s |
-| 16 | claude-sonnet-5 | 38/41 | 1 × CS | 20/56 | 36% | 55,820 | 7m 7s |
-| 17 | mimo-v2.6-flash | 37/41 | 1 × CS | 52/53 | 98% | 9,083 | 36s ⊕ |
-| 18 | Codestral-22B | 37/41 | 1 × CS | 28/51 | 55% | 8,270 | 3m 44s |
-| 19 | Qwen3.5-122B | 37/41 | 2 × CS | 31/62 | 50% | 10,902 | 2m 30s |
-| 20 | Qwen3-32B | 36/41 | 3 × CS | 58/61 | 95% | 6,543 | 4m 6s |
-| 21 | gpt-oss-120B | 32/41 | 1 × CS | 45/61 | 74% | 7,301 | 1m 25s |
-| 22 | Qwen3-Coder-30B | 31/41 | **MSB4025** | 34/58 | 59% | 7,134 | 58s |
-| 23 | Devstral-2-123B | 31/41 | 1 × CS | 36/53 | 68% | 5,875 | 16m 16s |
-| 24 | Qwen3.5-4B | 30/41 | 10 × CS | 24/62 | 39% | 8,924 | 1m 4s |
-| 25 | Qwen3-Coder-Next | 29/41 | NU1902 ¶ | 20/61 | 33% | 7,837 | 1m 17s |
-| 26 | Qwen3.5-9B | 26/41 | 4 × CS | 34/62 | 55% | 9,161 | 1m 31s |
-| 27 | Qwen3.5-2B | 9/41 | 5 × CS | 10/62 | 16% | 6,286 | 28s |
-| 28 | Qwen3.5-0.8B | 0/41 | no patch | — | — | 1,203 | 4s |
+| 8 | **deepseek-v4.1-flash** | **41/41** | **compiles** | 51/54 | 94% | 32,531 | 1m 39s |
+| 9 | **MiniMax-M3** | 40/41 | **compiles** | 31/61 | n/c ‡ | 41,834 | 5m 30s |
+| 10 | **Muse-Glimmer-1.5-30B** | 40/41 | **compiles** | 46/54 | 85% | 14,707 | 6m 12s ♦ |
+| 11 | **inkling-2-small** | 40/41 | **compiles** | 51/65 | n/c ※ | 36,859 | 43s |
+| 12 | **mimo-v2.6-pro** | 40/41 | **compiles** | 46/53 | 87% | 83,709 | 5m 26s ☆ |
+| 13 | **Muse-Glimmer-30B** | 39/41 | **compiles** | 61/61 | 100% | 18,637 | 8m 0s |
+| 14 | **glm-5.2** | 39/41 | **compiles** | 47/53 | 89% | 19,922 | 2m 16s |
+| 15 | **Gemma-4-31B** | 37/41 | **compiles** | 47/64 | n/c ‡ | 7,245 | 4m 16s |
+| 16 | hy4 | 40/41 | 1 × CS | 38/62 | 61% | 8,419 | 41s ‖ |
+| 17 | MiniMax-M2.7 | 39/41 | 3 × CS | 37/61 | 61% | 9,427 | 10m 57s |
+| 18 | claude-sonnet-5 | 38/41 | 1 × CS | 20/56 | 36% | 55,820 | 7m 7s |
+| 19 | mimo-v2.6-flash | 37/41 | 1 × CS | 52/53 | 98% | 9,083 | 36s ⊕ |
+| 20 | Codestral-22B | 37/41 | 1 × CS | 28/51 | 55% | 8,270 | 3m 44s |
+| 21 | Qwen3.5-122B | 37/41 | 2 × CS | 31/62 | 50% | 10,902 | 2m 30s |
+| 22 | Qwen3-32B | 36/41 | 3 × CS | 58/61 | 95% | 6,543 | 4m 6s |
+| 23 | gpt-oss-120B | 32/41 | 1 × CS | 45/61 | 74% | 7,301 | 1m 25s |
+| 24 | Qwen3-Coder-30B | 31/41 | **MSB4025** | 34/58 | 59% | 7,134 | 58s |
+| 25 | Devstral-2-123B | 31/41 | 1 × CS | 36/53 | 68% | 5,875 | 16m 16s |
+| 26 | Qwen3.5-4B | 30/41 | 10 × CS | 24/62 | 39% | 8,924 | 1m 4s |
+| 27 | Qwen3-Coder-Next | 29/41 | NU1902 ¶ | 20/61 | 33% | 7,837 | 1m 17s |
+| 28 | Qwen3.5-9B | 26/41 | 4 × CS | 34/62 | 55% | 9,161 | 1m 31s |
+| 29 | Qwen3.5-2B | 9/41 | 5 × CS | 10/62 | 16% | 6,286 | 28s |
+| 30 | Qwen3.5-0.8B | 0/41 | no patch | — | — | 1,203 | 4s |
 
 Rows with the same build verdict and marker count are tied; their order within a tie is not a
 ranking.
@@ -262,6 +275,8 @@ fitted the default 40,000.
 files and the fragment does not compile.
 ‖ `hy4` needs `think: false`. At the defaults it spends the whole 40,000-token budget on
 reasoning and returns no patch.
+☆ `mimo-v2.6-pro` ran with `think` unset and `num_predict: 100000`, and used 84% of it, nearly all on
+reasoning. It would not have fitted the default 40,000.
 ⊕ `mimo-v2.6-flash` needs `think: false`. At the defaults it spent all 100,000 tokens on reasoning, most
 of it one repeated loop, and returned no patch.
 ※ `inkling-2-small`'s post-patch scorecard was cut off at the scorer's 24,000-token cap, so its
@@ -269,11 +284,11 @@ Resolved figure is not reliable. Its Mech and Build results do not involve the s
 ♦ `Muse-Glimmer-1.5-30B` needs `think: high`. At `think: low` it clears the same 40 markers and
 the tree does not compile; left blank it reasons at its maximum, which was not attempted.
 
-**Thirteen of twenty-eight produce a tree that builds.** The line between rank 13 and rank 14 is
+**Fifteen of thirty produce a tree that builds.** The line between rank 15 and rank 16 is
 the only one in this benchmark that is not a matter of degree: above it the patch can be
-applied, below it the repository does not compile. Note that `hy4` at rank 14 clears as many
+applied, below it the repository does not compile. Note that `hy4` at rank 16 clears as many
 markers as three models above it and more than another three, and still fails — for one missing
-`using` directive — and that `Qwen3-32B` at rank 19 has one of the highest Resolved ratios in
+`using` directive — and that `Qwen3-32B` at rank 22 has one of the highest Resolved ratios in
 the table on a patch that does not build — which is exactly why the peer-review column cannot
 be read on its own.
 
@@ -300,8 +315,8 @@ thirds of the time. Do not use it to patch: it emitted the most output tokens of
 still shipped a file missing a `using`.
 
 **`inkling-2-small` when latency matters.** It is the fastest working scorer measured (13.0s,
-with a clean sheet), writes the fastest patch that compiles (40 of 41 in 43 seconds, three
-times quicker than the next), and returns a 69 review in 59 seconds — all at
+with a clean sheet), writes the fastest patch that compiles (40 of 41 in 43 seconds, more
+than twice as quick as the next), and returns a 69 review in 59 seconds — all at
 the default settings. Its review and patch each used 92% of the 40,000-token cap, so give both
 more room. `glm-5.2` is still the fastest of the leading reviewers, at 47 seconds for 68; only
 `mimo-v2.6-flash` is quicker, at 44 seconds for 61.
@@ -313,6 +328,19 @@ needs `think: false` as well: at the defaults it returns nothing, and at 64,000 
 truncated patch that looks complete on every metric except `done_reason`. As a reviewer
 `glm-5.4` scores the same 68 as both predecessors, in 1m 39s; `glm-5.2` is still the fastest
 of the three, at 47 seconds.
+
+**`deepseek-v4.1-flash` is the hosted model to try first, in any role.** It clears all 41 markers with a tree
+that builds in 1m 39s, at the default settings and inside the default output cap — nearly
+twice as quick as `glm-5.4`, which needs a raised cap. It reviews at 68 with 100% precision in
+74 seconds, the only sheet above 62 besides `hy4`'s with no mis-credited row, and it is a clean
+100.0% scorer in 17.8 seconds. It needed no special settings in any of the three.
+
+**Of the two `mimo-v2.6` models, take pro to patch and either to grade.** `mimo-v2.6-pro` clears 40 of 41
+markers with a tree that builds, at the default reasoning setting, though it needs a raised
+`num_predict`; `mimo-v2.6-flash` is nine times quicker and its patch does not compile. Both are clean
+100.0% scorers in about 20 seconds. As reviewers pro scores 68 in 72 seconds and flash 61 in 44, but pro
+completes a review only at `think: low` — it returns nothing with `think` unset and loops with
+it off — so pin the setting and check `done_reason` on every run.
 
 **Prefer `kimi-k3` to `kimi-k3.1-pro`.** The newer model is a point ahead as a reviewer
 (68 against 67), level as a patcher (41 of 41, compiles), and worse as a scorer
@@ -388,7 +416,7 @@ measured in every role.
 ## Things to be aware of
 
 **Verify with something that is not a model.** This is the most transferable result here. A
-compiler caught fourteen bad patches the peer reviewer had scored as successes. A decoy review
+compiler caught fifteen bad patches the peer reviewer had scored as successes. A decoy review
 caught three scorers that pass every conventional test. Automated grounding checks corrected up
 to 17 rows on a single sheet. Wherever a model grades a model, budget for an independent check.
 
@@ -434,7 +462,7 @@ restarts — 36,091 bytes and 37,687 bytes — and the build verdict flipped fro
 between them.
 
 **The scorer over-credits on real prose.** It scores 100% on synthetic reviews and still prefers
-crediting a near-miss to recording a clean Missed. Seventeen of the twenty-eight review sheets
+crediting a near-miss to recording a clean Missed. Nineteen of the thirty review sheets
 contain zero Partial ratings, which is not credible on a 70-issue task; manual reading of
 several found a further 6–9 over-credits each. Where a sheet shows zero Partials, treat its
 score as an upper bound — including the 70 from `hy4`.
