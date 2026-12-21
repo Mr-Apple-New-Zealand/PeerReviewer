@@ -2,7 +2,7 @@ name: AI Code Patch
 
 # Visible in the Actions run list so a past run's three models and the patcher's
 # sampler can be read off without opening it.
-run-name: "Patch ${{ inputs.patcher_model }} | reviewer ${{ inputs.reviewer_model }} | scorer ${{ inputs.scorer_model || inputs.reviewer_model }} | patch temp ${{ inputs.patch_temperature || vars.AI_PATCH_MODEL_TEMPERATURE || '0.2' }} ctx ${{ inputs.patch_num_ctx || vars.AI_PATCH_MODEL_NUM_CTX || '65536' }}/${{ inputs.patch_num_predict || vars.AI_PATCH_MODEL_NUM_PREDICT || '40000' }} | think p=${{ inputs.patch_think || vars.AI_PATCH_MODEL_THINK || 'unset' }} r=${{ inputs.reviewer_think || vars.AI_ASSISTANT_MODEL_THINK || 'unset' }} s=${{ inputs.scorer_think || vars.AI_ASSISTANT_SCORER_THINK || 'unset' }}"
+run-name: "Patch ${{ inputs.patcher_model }} | reviewer ${{ inputs.reviewer_model }} | scorer ${{ inputs.scorer_model || inputs.reviewer_model }} | patch temp ${{ inputs.patch_temperature || vars.AI_PATCH_MODEL_TEMPERATURE || '0.2' }} ctx ${{ inputs.patch_num_ctx || vars.AI_PATCH_MODEL_NUM_CTX || '65536' }}/${{ inputs.patch_num_predict || vars.AI_PATCH_MODEL_NUM_PREDICT || '40000' }} | reviewer ctx ${{ inputs.reviewer_num_ctx || vars.AI_ASSISTANT_MODEL_NUM_CTX || '65536' }} | think p=${{ inputs.patch_think || vars.AI_PATCH_MODEL_THINK || 'unset' }} r=${{ inputs.reviewer_think || vars.AI_ASSISTANT_MODEL_THINK || 'unset' }} s=${{ inputs.scorer_think || vars.AI_ASSISTANT_SCORER_THINK || 'unset' }}"
 
 # Runs a specified coding-agent model against ISSUES.md as the fix spec,
 # applies the patched files to a scratch mirror of SampleBankingApp/, then
@@ -49,6 +49,10 @@ on:
         type: string
       patch_num_predict:
         description: "Output cap for patch generation. Blank = 40000."
+        required: false
+        type: string
+      reviewer_num_ctx:
+        description: "Context window for the REVIEWER and scorer sub-runs. Blank = 65536. Raise it when a patched tree is too large to review."
         required: false
         type: string
       patch_reasoning:
@@ -174,7 +178,13 @@ jobs:
           # these were previously hardcoded to 49152/24000 and had fallen two revisions
           # behind production, meaning patcher results were graded on a different
           # instrument from the review benchmark.
-          AI_ASSISTANT_MODEL_NUM_CTX: ${{ vars.AI_ASSISTANT_MODEL_NUM_CTX || '65536' }}
+          #
+          # inputs.reviewer_num_ctx overrides the context for one run. A patcher that
+          # grows the source enough (ergo:cloud took 33,798 chars to 58,316) leaves the
+          # reviewer unable to be shown all of it at 65536 with 40000 reserved for
+          # output, and the harness refuses to review a truncated listing. The baseline
+          # review in the same run uses the raised value too.
+          AI_ASSISTANT_MODEL_NUM_CTX: ${{ inputs.reviewer_num_ctx || vars.AI_ASSISTANT_MODEL_NUM_CTX || '65536' }}
           AI_ASSISTANT_MODEL_NUM_PREDICT: ${{ vars.AI_ASSISTANT_MODEL_NUM_PREDICT || '40000' }}
           # Pinned, and deliberately NOT reading vars.AI_ASSISTANT_MODEL_TEMPERATURE.
           # The reviewer is the fixed instrument every patcher is measured against, so
