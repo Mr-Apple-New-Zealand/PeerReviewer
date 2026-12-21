@@ -30,9 +30,10 @@
 #
 # THIS IS A NEW ARCHITECTURE. The card describes a hybrid of Gated DeltaNet and
 # Qwen Sparse Attention blocks with an n-gram embedding and an MTP layer, and
-# says llama.cpp and Ollama support it. Whether the Ollama build on this server
-# is recent enough has not been checked. An "unknown architecture" or tensor
-# error at create or load time means it is not.
+# says llama.cpp and Ollama support it. CONFIRMED ON THIS SERVER: the tag
+# created, loaded and completed the scorer, patcher and reviewer benchmarks
+# (December 2026). An "unknown architecture" or tensor error at create or load
+# time on another machine means its Ollama build is too old.
 # ############################################################################
 FROM /san/geoff/Qwen4-35B-A3B/Qwen4-35B-A3B-f16-imatrix:Q4_K_S.gguf
 FROM /san/geoff/Qwen4-35B-A3B/mmproj-Qwen4-35b-F16.gguf
@@ -41,32 +42,42 @@ FROM /san/geoff/Qwen4-35B-A3B/mmproj-Qwen4-35b-F16.gguf
 # Declaring none makes Ollama take the chat template from the GGUF's embedded
 # tokenizer.chat_template, which is how the Qwen3.5/3.6/3.8 builds here work.
 #
-# ONE THING TO WATCH. The Qwen4 repository has no top-level chat_template.jinja:
-# the card says a Jinja template is kept under tokenizer-compat/ "for backward
-# compatibility only", and the reference tokenizer is a custom class. If
-# convert_hf_to_gguf.py did not pick that template up, the GGUF has none, the
-# tag will not report 'thinking', and the model will misbehave. Check with
-# scripts/gguf_info.py or `ollama show --template` before benchmarking. The
-# format is ChatML (<|im_start|> / <|im_end|>) with <think>...</think>,
+# The Qwen4 repository has no top-level chat_template.jinja: the card says a
+# Jinja template is kept under tokenizer-compat/ "for backward compatibility
+# only", and the reference tokenizer is a custom class. The conversion did
+# pick a template up: in all three benchmark roles the model answered in the
+# requested format, stopped naturally (done_reason "stop") and returned its
+# reasoning separately from its answer. If a rebuilt GGUF behaves otherwise,
+# check it with scripts/gguf_info.py or `ollama show --template`.
+#
+# The format is ChatML (<|im_start|> / <|im_end|>) with <think>...</think>,
 # <tool_call>...</tool_call> and <tool_response>...</tool_response> as special
-# tokens. A hand-written TEMPLATE is not supplied here because the card does
-# not publish the template text and guessing the tool format would be worse
-# than none.
+# tokens. TOOL CALLING HAS NOT BEEN EXERCISED - the benchmarks do not use it.
+# A hand-written TEMPLATE is not supplied here because the card does not
+# publish the template text and guessing the tool format would be worse than
+# none.
 
 # --- Thinking ------------------------------------------------------------------
 # The card: thinking is ON by default, at reasoning_effort "high" with
 # preserve_thinking enabled. The levels are xhigh, high (default), low and off.
 # There is no "medium", and the card does not mention /think or /no_think.
 #
-# How Ollama's `think` values map onto those four levels has NOT been verified
-# for this model. Qwen3.8-27B needed an explicit level to avoid reasoning its
-# whole budget away with the answer stranded in message.thinking. If this one
-# returns empty content at blank `think`, try `low` first, then `false`.
+# Blank `think` works: unlike Qwen3.8-27B, this model did not reason its budget
+# away. At blank `think` it finished all three benchmark roles with the answer
+# in content and modest reasoning (about 10,000 characters in the review). How
+# Ollama's explicit `think` values map onto the card's four levels has NOT been
+# verified - no run here has set one.
 #
-# The card's output guidance is far beyond anything used here: up to 262,144
-# tokens of reasoning and 131,072 of answer. Give it room - start the review
-# and patch workflows at num_predict 100000, not the default 40000, and check
-# done_reason before trusting a result.
+# The card's output guidance (up to 262,144 tokens of reasoning and 131,072 of
+# answer) is far beyond anything needed here. Measured at num_ctx 65536:
+#   reviewer  16,079 of num_predict 40000
+#   patcher   34,441 of num_predict 40000  (86% - the tightest)
+#   scorer     5,095 of num_predict 24000
+# So the workflow defaults are enough. DO NOT raise num_predict on its own: for
+# a local model it is subtracted from num_ctx when the source is budgeted, so
+# 100000 at 65536 context leaves no room for the input. If the patcher ever
+# truncates, raise num_ctx and num_predict together, and check done_reason
+# before trusting a result.
 
 # --- Context -------------------------------------------------------------------
 # Native context is 1,048,576. 65536 matches the benchmark's sampler table so
