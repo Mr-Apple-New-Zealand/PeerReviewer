@@ -151,7 +151,7 @@ summarises descriptions instead of copying them. No candidate offered a measurab
 improvement, so the incumbent stays.
 
 The scorer benchmark also retroactively supports the review results: the instrument that
-graded all thirty-two reviews grades correctly here.
+graded all thirty-three reviews grades correctly here.
 
 ### The three that credit everything
 
@@ -389,8 +389,8 @@ time. The hedge detector flagged `RL3` on the perfect review; see the
 
 No workflow setting addresses the loss: temperature was already 0 and nothing was cut off.
 A firmer instruction to quote would probably fix it, but that changes the scorer prompt every
-other model here was measured on. It has been measured as a scorer only: there is no review
-or patch result for it.
+other model here was measured on. As a patcher it clears 40 of 41 markers with a tree that
+builds, and as a reviewer it scores 69 at the one setting that completes.
 
 ### Qwen4-35B-A3B — the perfect decoy, locally, in under a minute
 

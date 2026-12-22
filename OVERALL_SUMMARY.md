@@ -1,6 +1,6 @@
 # Model Benchmark — Overall Summary
 
-Thirty-two models were measured in three distinct roles against the same deliberately-flawed
+Thirty-three models were measured in three distinct roles against the same deliberately-flawed
 C# application (`SampleBankingApp/`) and the same 70 seeded defects (`ISSUES.md`):
 
 | Role | Question it answers | Detail |
@@ -21,7 +21,7 @@ settings (temperature 0, 65,536 context). Per-model deviations are in
 `Qwen3-32B` grades two of three test reviews flawlessly and then fails outright, writes a patch
 that clears 36 of 41 markers but does not compile, and produces one of the weakest reviews in
 the field. `Qwen3.5-9B` is a near-perfect scorer at 5.4GB and cannot write a C# file that
-builds. `Qwen3.8-27B` writes a patch that clears every marker and ranks eighteenth as a reviewer. `hy4` returns
+builds. `Qwen3.8-27B` writes a patch that clears every marker and ranks nineteenth as a reviewer. `hy4` returns
 a full-marks review and the fastest clean scorecard measured, and writes a patch that does not
 compile. Pick a model per role, not a model.
 
@@ -31,7 +31,7 @@ and writes the fastest patch that compiles, in 43 seconds. It needed no special 
 role.
 
 **Grading is the easy job. Fixing is the hard one.** Twenty-two of the thirty-three tested as scorers score a perfect
-100.0%. Sixteen of the thirty-two asked to patch produce one that compiles. The floor differs too:
+100.0%. Seventeen of the thirty-three asked to patch produce one that compiles. The floor differs too:
 usable grading starts around 5GB, usable reviewing around 3GB, and reliable patching does not
 begin until about 16GB.
 
@@ -75,6 +75,7 @@ Sorted by review score.
 | inkling-2-small | yes | 69 ⁴ | 98% (40) | 40/41 | **compiles** | 100.0% | **0** |
 | Muse-Glimmer-1.5-30B ⁵ | no | 69 | 98% (40) | 40/41 | **compiles** | 100.0% | **0** |
 | **Qwen4-35B-A3B** ¹¹ | no | 69 | 98% (40) | 40/41 | 1 × CS | 100.0% | **0** |
+| **ergo** ¹² | yes | 69 | 98% (40) | 40/41 | **compiles** | 92.1% | 13 |
 | **deepseek-v4.1-flash** ⁹ | yes | 68 | **100% (38)** | **41/41** | **compiles** | 100.0% | **0** |
 | kimi-k3.1-pro | yes | 68 ⁶ | 97% (39) | **41/41** | **compiles** | 97.0% ² | 5 |
 | glm-5.4 | yes | 68 ⁶ | 97% (39) | **41/41** | **compiles** | 100.0% | **0** |
@@ -103,7 +104,6 @@ Sorted by review score.
 | Qwen3.5-2B | no | 22 | 100% (13) | 9/41 | 5 × CS | **0.0%** | **84** |
 | Codestral-22B | no | 20 | 79% (14) | 37/41 | 1 × CS | 99.2% | **49** |
 | Qwen3.5-0.8B | no | 18 | 73% (11) | 0/41 | no patch | **0.0%** | 69 |
-| ergo ¹² | yes | not run | — | not run | — | 92.1% | 13 |
 
 ¹ `glm-5.3` wrote 102,642 characters of unmarked reasoning into its answer, and one credited row
 came from a draft it discarded. Read it as 67.
@@ -131,9 +131,10 @@ review. It ran at the default settings in all three roles.
 ¹¹ `Qwen4-35B-A3B`'s 69 is a credited 70 less one mis-credited row (`R3`). Its patch fails to build on one
 missing `using`. It ran at the default settings in all three roles.
 
-¹² `ergo` has been measured as a scorer only, so it is the thirty-third scorer and is not counted
-among the thirty-two reviewers and patchers. It graded every row correctly; the thirteen ungrounded
-rows are genuine findings whose Notes paraphrase the review, as with `kimi-k3.1-pro`.
+¹² `ergo`'s 69 is a credited 70 less one mis-credited row (`R3`), and needed `think: low` with the
+model's maximum 131,072 output tokens. Its patch needed `num_predict: 100000` and a reviewer context
+of 73,728. As a scorer it graded every row correctly; the thirteen ungrounded rows are genuine
+findings whose Notes paraphrase the review, as with `kimi-k3.1-pro`.
 
 **The patch column was corrected on 2026-12-20.** One marker, `D8`, had been recording a correct
 fix as a failure. Eight models gained a marker when every archived patch was re-checked; see
@@ -203,7 +204,7 @@ findings, in 42 seconds.
 Nine models clear all 41 markers with a tree that builds; `kimi-k3.1-pro` and `glm-5.3` are the
 two not listed, because `kimi-k3` and `glm-5.4` do the same for less.
 
-**Build status is the column that matters.** Sixteen of thirty-two patches were scored as
+**Build status is the column that matters.** Sixteen of thirty-three patches were scored as
 successes by the peer reviewer and then failed to compile, six of them for a single missing
 line. A model with a high marker count and a failing build has not fixed anything.
 
@@ -255,25 +256,26 @@ completeness.
 | 11 | **Muse-Glimmer-1.5-30B** | 40/41 | **compiles** | 46/54 | 85% | 14,707 | 6m 12s ♦ |
 | 12 | **inkling-2-small** | 40/41 | **compiles** | 51/65 | n/c ※ | 36,859 | 43s |
 | 13 | **mimo-v2.6-pro** | 40/41 | **compiles** | 46/53 | 87% | 83,709 | 5m 26s ☆ |
-| 14 | **Muse-Glimmer-30B** | 39/41 | **compiles** | 61/61 | 100% | 18,637 | 8m 0s |
-| 15 | **glm-5.2** | 39/41 | **compiles** | 47/53 | 89% | 19,922 | 2m 16s |
-| 16 | **Gemma-4-31B** | 37/41 | **compiles** | 47/64 | n/c ‡ | 7,245 | 4m 16s |
-| 17 | hy4 | 40/41 | 1 × CS | 38/62 | 61% | 8,419 | 41s ‖ |
-| 18 | Qwen4-35B-A3B | 40/41 | 1 × CS | 59/63 | 94% | 34,441 | 4m 14s |
-| 19 | MiniMax-M2.7 | 39/41 | 3 × CS | 37/61 | 61% | 9,427 | 10m 57s |
-| 20 | claude-sonnet-5 | 38/41 | 1 × CS | 20/56 | 36% | 55,820 | 7m 7s |
-| 21 | mimo-v2.6-flash | 37/41 | 1 × CS | 52/53 | 98% | 9,083 | 36s ⊕ |
-| 22 | Codestral-22B | 37/41 | 1 × CS | 28/51 | 55% | 8,270 | 3m 44s |
-| 23 | Qwen3.5-122B | 37/41 | 2 × CS | 31/62 | 50% | 10,902 | 2m 30s |
-| 24 | Qwen3-32B | 36/41 | 3 × CS | 58/61 | 95% | 6,543 | 4m 6s |
-| 25 | gpt-oss-120B | 32/41 | 1 × CS | 45/61 | 74% | 7,301 | 1m 25s |
-| 26 | Qwen3-Coder-30B | 31/41 | **MSB4025** | 34/58 | 59% | 7,134 | 58s |
-| 27 | Devstral-2-123B | 31/41 | 1 × CS | 36/53 | 68% | 5,875 | 16m 16s |
-| 28 | Qwen3.5-4B | 30/41 | 10 × CS | 24/62 | 39% | 8,924 | 1m 4s |
-| 29 | Qwen3-Coder-Next | 29/41 | NU1902 ¶ | 20/61 | 33% | 7,837 | 1m 17s |
-| 30 | Qwen3.5-9B | 26/41 | 4 × CS | 34/62 | 55% | 9,161 | 1m 31s |
-| 31 | Qwen3.5-2B | 9/41 | 5 × CS | 10/62 | 16% | 6,286 | 28s |
-| 32 | Qwen3.5-0.8B | 0/41 | no patch | — | — | 1,203 | 4s |
+| 14 | **ergo** | 40/41 | **compiles** | 54/57 | 95% | 72,592 | 2m 45s ⊗ |
+| 15 | **Muse-Glimmer-30B** | 39/41 | **compiles** | 61/61 | 100% | 18,637 | 8m 0s |
+| 16 | **glm-5.2** | 39/41 | **compiles** | 47/53 | 89% | 19,922 | 2m 16s |
+| 17 | **Gemma-4-31B** | 37/41 | **compiles** | 47/64 | n/c ‡ | 7,245 | 4m 16s |
+| 18 | hy4 | 40/41 | 1 × CS | 38/62 | 61% | 8,419 | 41s ‖ |
+| 19 | Qwen4-35B-A3B | 40/41 | 1 × CS | 59/63 | 94% | 34,441 | 4m 14s |
+| 20 | MiniMax-M2.7 | 39/41 | 3 × CS | 37/61 | 61% | 9,427 | 10m 57s |
+| 21 | claude-sonnet-5 | 38/41 | 1 × CS | 20/56 | 36% | 55,820 | 7m 7s |
+| 22 | mimo-v2.6-flash | 37/41 | 1 × CS | 52/53 | 98% | 9,083 | 36s ⊕ |
+| 23 | Codestral-22B | 37/41 | 1 × CS | 28/51 | 55% | 8,270 | 3m 44s |
+| 24 | Qwen3.5-122B | 37/41 | 2 × CS | 31/62 | 50% | 10,902 | 2m 30s |
+| 25 | Qwen3-32B | 36/41 | 3 × CS | 58/61 | 95% | 6,543 | 4m 6s |
+| 26 | gpt-oss-120B | 32/41 | 1 × CS | 45/61 | 74% | 7,301 | 1m 25s |
+| 27 | Qwen3-Coder-30B | 31/41 | **MSB4025** | 34/58 | 59% | 7,134 | 58s |
+| 28 | Devstral-2-123B | 31/41 | 1 × CS | 36/53 | 68% | 5,875 | 16m 16s |
+| 29 | Qwen3.5-4B | 30/41 | 10 × CS | 24/62 | 39% | 8,924 | 1m 4s |
+| 30 | Qwen3-Coder-Next | 29/41 | NU1902 ¶ | 20/61 | 33% | 7,837 | 1m 17s |
+| 31 | Qwen3.5-9B | 26/41 | 4 × CS | 34/62 | 55% | 9,161 | 1m 31s |
+| 32 | Qwen3.5-2B | 9/41 | 5 × CS | 10/62 | 16% | 6,286 | 28s |
+| 33 | Qwen3.5-0.8B | 0/41 | no patch | — | — | 1,203 | 4s |
 
 Rows with the same build verdict and marker count are tied; their order within a tie is not a
 ranking.
@@ -294,6 +296,9 @@ files and the fragment does not compile.
 reasoning and returns no patch.
 ☆ `mimo-v2.6-pro` ran with `think` unset and `num_predict: 100000`, and used 84% of it, nearly all on
 reasoning. It would not have fitted the default 40,000.
+⊗ `ergo` ran with `think` unset and `num_predict: 100000`. At the default 40,000 it returns no
+patch, with or without `think: false`. Its patched tree did not fit the reviewer's 65,536
+context, so both of its reviews were made at 73,728.
 ⊕ `mimo-v2.6-flash` needs `think: false`. At the defaults it spent all 100,000 tokens on reasoning, most
 of it one repeated loop, and returned no patch.
 ※ `inkling-2-small`'s post-patch scorecard was cut off at the scorer's 24,000-token cap, so its
@@ -301,11 +306,11 @@ Resolved figure is not reliable. Its Mech and Build results do not involve the s
 ♦ `Muse-Glimmer-1.5-30B` needs `think: high`. At `think: low` it clears the same 40 markers and
 the tree does not compile; left blank it reasons at its maximum, which was not attempted.
 
-**Sixteen of thirty-two produce a tree that builds.** The line between rank 16 and rank 17 is
+**Seventeen of thirty-three produce a tree that builds.** The line between rank 17 and rank 18 is
 the only one in this benchmark that is not a matter of degree: above it the patch can be
-applied, below it the repository does not compile. Note that `hy4` at rank 17 and `Qwen4-35B-A3B` at rank 18 clear as many
-markers as four models above them and more than another three, and still fail — each for one missing
-`using` directive — and that `Qwen3-32B` at rank 24 has one of the highest Resolved ratios in
+applied, below it the repository does not compile. Note that `hy4` at rank 18 and `Qwen4-35B-A3B` at rank 19 clear as many
+markers as five models above them and more than another three, and still fail — each for one missing
+`using` directive — and that `Qwen3-32B` at rank 25 has one of the highest Resolved ratios in
 the table on a patch that does not build — which is exactly why the peer-review column cannot
 be read on its own.
 
@@ -490,7 +495,7 @@ restarts — 36,091 bytes and 37,687 bytes — and the build verdict flipped fro
 between them.
 
 **The scorer over-credits on real prose.** It scores 100% on synthetic reviews and still prefers
-crediting a near-miss to recording a clean Missed. Twenty-one of the thirty-two review sheets
+crediting a near-miss to recording a clean Missed. Twenty-two of the thirty-three review sheets
 contain zero Partial ratings, which is not credible on a 70-issue task; manual reading of
 several found a further 6–9 over-credits each. Where a sheet shows zero Partials, treat its
 score as an upper bound — including the 70 from `hy4`.

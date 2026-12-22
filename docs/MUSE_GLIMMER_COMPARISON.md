@@ -40,7 +40,7 @@ cap and `think` unset. The review was graded against the 70 seeded defects by
 | Reasoning returned | 34,921 characters | 79,697 characters |
 | Output tokens, of 40,000 | 10,696 | 29,840 |
 | Time | 4m 37s | 12m 28s |
-| Rank among 32 reviewers | 17th | joint 2nd |
+| Rank among 33 reviewers | 18th | joint 2nd |
 
 **Adjusted Found** is the number of defects credited, less those where a check showed the review
 never mentioned the subject. **Precision** is the share of independently checkable findings that
@@ -87,7 +87,7 @@ and a **build** of the patched tree.
 | Output tokens | 18,637 | 7,400 | 14,707 |
 | Time | 8m 0s | 3m 21s | 6m 12s |
 | Context / output cap | 65,536 / 40,000 | 65,536 / 40,000 | 131,072 / 100,000 |
-| Rank among 32 patchers | 14th | — | 11th |
+| Rank among 33 patchers | 15th | — | 11th |
 
 At `think: high`, 1.5 clears one more marker than 1.0 and also builds, on a fifth fewer tokens
 and in three quarters of the time. The raised context and cap were a precaution; the run would

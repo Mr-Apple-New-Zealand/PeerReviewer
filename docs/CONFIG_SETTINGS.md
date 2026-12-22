@@ -118,7 +118,7 @@ mimo-v2.6-pro:cloud                  | 65536   | 100000 ◈    | blank ◈| 0
 MiniMax-M2.7:Q3_K_S                  | 65536   | 40000       | blank  | 0          
 minimax-m3:cloud                     | 65536   | 40000       | blank  | 0          
 mistral-large-4:cloud                | 65536   | 40000 ✧     | blank  | 0          
-ergo:cloud                           | 65536   | 24000 ✜     | blank  | 0          
+ergo:cloud                           | 65536   | 131072 ✜    | low    | 0          
 Muse-Glimmer-30B-imatrix:Q4_K_S      | 65536   | 40000       | blank  | 0          
 Muse-Glimmer-1.5-30B-imatrix:Q4_K_S  | 65536 ♦ | 40000 ♦     | blank ♦| 0          
 Qwen3-32B-imatrix:Q4_K_M             | 65536   | 40000       | blank  | 0          
@@ -249,11 +249,31 @@ repeat run. The tag must end in `:cloud`: without the
 suffix the workflow sends the request to the on-prem server, which returns a
 404, and the run still finishes green with ERROR in every column.
 
-**✜ `ergo` has been run as a scorer only.** It ran at the scorer's production
-default of 24000 with `think` blank and temperature 0, and its largest response
-used 11,359 tokens. Its score (92.1%) is held down by paraphrased Notes, which no
-setting here changes. There is no reviewer or patcher run, so the settings those
-roles need are not known.
+**✜ `ergo` needs a different setting in each role, and reviews only at its ceiling.**
+The settings that produced a valid result:
+
+| Role     | think | num_predict | temperature | Tokens used               |
+| -------- | ----- | ----------- | ----------- | ------------------------- |
+| Reviewer | low   | 131072      | 0           | 114,717                   |
+| Patcher  | blank | 100000      | 0           | 72,592                    |
+| Scorer   | blank | 24000       | 0           | 11,359 (largest of three) |
+
+At `patch_num_predict: 40000` it spends all 40,000 tokens on reasoning and returns
+an empty answer. `patch_think: false` does not help: it generates the same 40,000
+tokens and only the reasoning file disappears. Its patched tree is large enough
+(58,316 characters against 33,798) that the pinned reviewer cannot be shown all
+of it at 65,536 with 40,000 reserved for output, and the harness then stops
+before the post-patch review. Set the patch workflow's `reviewer_num_ctx` input to
+73728; it applies to the baseline review as well. The reviewer needs roughly
+one more token of context per 2.5 characters of source. As a scorer it runs at
+the defaults; its score (92.1%) is held down by paraphrased Notes, which no
+setting here changes.
+
+As a reviewer it completes only at `think: low` with `num_predict: 131072`, which
+is the model's maximum output: the provider rejects anything larger with HTTP
+400. With `think` blank at 100000 it returns nothing, and at `low` with 100000 the
+review is cut off in its first section. The patcher also needs
+`reviewer_num_ctx: 73728` on the patch workflow, as described above.
 
 **✧ `mistral-large-4` runs at the defaults.** `think` was blank in all three roles and
 its reasoning came back in the separate reasoning field. The patcher was given
